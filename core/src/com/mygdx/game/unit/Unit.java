@@ -27,7 +27,6 @@ import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 
 import static com.mygdx.game.Inventory.Item.IDListItem;
@@ -205,10 +204,8 @@ public abstract class Unit implements Cloneable{
     }
     public void UnitDelete(){
         Unit unit = IDList.get(this.ID);
-        DebrisList.add(new UnitPattern(unit.CorpusUnit,this.ID,x,y,rotation_corpus,speed,1));
-        DebrisList.get(DebrisList.size()-1).SpeedMaxInertionX = this.SpeedMaxInertionX;
-        DebrisList.get(DebrisList.size()-1).SpeedMaxInertionY = this.SpeedMaxInertionY;
-        DebrisList.get(DebrisList.size()-1).EventClear = EventData.eventDeadDebris;
+        DebrisList.add(new UnitPattern(unit.CorpusUnit,this.ID,x,y,rotation_corpus,speed,1,
+                SpeedMaxInertionX,SpeedMaxInertionY,Mass));
 
 
     }
@@ -250,7 +247,7 @@ public abstract class Unit implements Cloneable{
                     RC.MainUnit = unitAdd;
                 }
                 else{
-                    PacketServer.InventoryConf = true;
+                    Main.unitConf = true;
                 }
 
             }
@@ -337,6 +334,7 @@ public abstract class Unit implements Cloneable{
 //            }
             R_LOCK.lock();
             try {
+                InitUnitAdd = true;
                 unitAdd.PackUnit = ActionGameHost.packet_player_server(unitAdd);
                 PacketUnit.add(unitAdd.PackUnit);
                 UnitList.add(unitAdd);
@@ -365,7 +363,7 @@ public abstract class Unit implements Cloneable{
                 }
             }
             if(PacketServer != null) {
-                PacketServer.unitConf = true;
+                Main.unitConf = true;
             }
             KeyboardObj.ZoomConstTransport();
             return unitAdd;
@@ -373,6 +371,7 @@ public abstract class Unit implements Cloneable{
             throw new RuntimeException(e);
         }
     }
+    public static boolean InitUnitAdd;
     private void TowerInit(Unit towerUnit){
         for (int i = 0;i<towerUnit.TowerUnitList.size();i++){
             Unit tower = towerUnit.TowerUnitList.get(i);
@@ -1230,7 +1229,7 @@ public abstract class Unit implements Cloneable{
         else{
             for(Unit tower : TowerUnitList) {
                 tower.AngleTarget = (float) ((atan2(tower.tower_y - Target.tower_y,
-                        tower_x - Target.tower_x) * RP) - 90);
+                        tower.tower_x - Target.tower_x) * RP) - 90);
             }
             AngleTarget = (float) ((atan2(tower_y - Target.tower_y,
                     tower_x - Target.tower_x) * RP) - 90);
@@ -1618,7 +1617,7 @@ public abstract class Unit implements Cloneable{
             //System.out.println(TeamGlobal.get(TeamKill));
             //PacketServer.Money = Inventory.Money;
             eventDead();
-            PacketServer.unitConf = true;
+            Main.unitConf = true;
             ClearUnitList.add(this);
             AI.SquadDeleteList.add(this.SquadAlly);
             if(PlayerConf){
@@ -1929,7 +1928,7 @@ public abstract class Unit implements Cloneable{
             this.y += 2f;
         }
     }
-    //hyhyy
+
     public void move_debris(){
         if(speed != 0) {
             //this.x -= move.move_sin(this.speed, -this.rotation_corpus);
@@ -1968,7 +1967,7 @@ public abstract class Unit implements Cloneable{
         this.time_spawn_soldat -= TimeGlobalBullet;
         if(this.time_spawn_soldat <= 0){
             this.time_spawn_soldat = this.time_spawn_soldat_max;
-            PacketServer.unitConf = true;
+            Main.unitConf = true;
             Inventory inventory1 = new Inventory(new Item[3][4],1);
             inventory1.ItemAdd(IDListItem.get("AK74"));
             inventory1.ItemAdd(IDListItem.get("flamethrower"));
@@ -1976,12 +1975,12 @@ public abstract class Unit implements Cloneable{
             try {
                 switch (rand.rand(2)) {
                     case 0: {
-                        Veteran.UnitAdd((int) this.x, (int) this.y, true, (byte) 2,
+                        Veteran.UnitAdd((int) this.x, (int) this.y, true, this.team,
                                 RegisterControl.controllerSoldatBot, inventory1,new Inventory(new Item[1][1],1),0);
                         break;
                     }
                     case 1: {
-                        Jaeger.UnitAdd((int) this.x, (int) this.y, true, (byte) 2,
+                        Jaeger.UnitAdd((int) this.x, (int) this.y, true, this.team,
                                 RegisterControl.controllerSoldatBot, inventory1,new Inventory(new Item[1][1],1),0);
                         break;
                     }
@@ -2098,7 +2097,7 @@ public abstract class Unit implements Cloneable{
         if(this.hp <0){
             for(int i1 =0;i1<12;i1++){
                 LiquidList.add(new Blood(this.x+i1, this.y));}
-            PacketServer.unitConf = true;
+            Main.unitConf = true;
             ClearUnitList.add(this);
             //UnitList.remove(this);
         }

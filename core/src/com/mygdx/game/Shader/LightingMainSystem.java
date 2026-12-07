@@ -28,6 +28,7 @@ public class LightingMainSystem implements Disposable {
     private Color ambientColor;
     private float minLightness;
     public int limitLightingRender = 650;
+    public static ArrayList<Light>LightListClear = new ArrayList<>();
 
 
     public static class Light {
@@ -35,17 +36,18 @@ public class LightingMainSystem implements Disposable {
         public final Color color = new Color();
         public float intensity = 1f;
         public float radius = 100f,radiusZoom,radiusZoom2;
-        public boolean work = true;
+        public boolean work;
         public float XRender,YRender;
         public float transparency;
 
         //public String vertexShader,fragmentShader;
 
-        public Light set(float x, float y, Color color, float intensity, float radius,float transparency) {
+        public Light set(float x, float y, Color color, float intensity, float radius,float transparency,boolean work) {
             position.set(x, y);
             this.color.set(color);
             this.intensity = intensity;
             this.radius = radius;
+            this.work = work;
             this.radiusZoom = radius*Main.Zoom;
             this.radiusZoom2 = this.radiusZoom*0.5f;
             this.transparency = transparency;
@@ -91,35 +93,11 @@ public class LightingMainSystem implements Disposable {
     }
 
     public void begin(SpriteBatch batch) {
-        //batch.enableBlending();
-        //batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
         batch.begin();
-        //batch.flush();
         Batch.setShader(shader);
-        //shader.bind();
 
-        // Устанавливаем общие параметры освещения
-        LightSystem.lightsRender.clear();
-        for(int i = 0;i< LightSystem.lights.size();i++){
-            Light light = LightSystem.lights.get(i);
-            if(light!= null) {
-                float[] xy = Main.RC.render_objZoom(light.position.x, light.position.y);
-                light.XRender = xy[0];
-                light.YRender = xy[1];
-
-                if (light.XRender + LightSystem.limitLightingRender > 0 &
-                        light.YRender + LightSystem.limitLightingRender > 0 &
-                        light.XRender - LightSystem.limitLightingRender < Main.screenWidth &
-                        light.YRender - LightSystem.limitLightingRender < Main.screenHeight &
-                        light.work
-                ) {
-                    LightSystem.lightsRender.add(light);
-
-                }
-            }
-        }
-        shader.setUniformf("u_ambientColor", ambientColor.r, ambientColor.g, ambientColor.b
-                ,ambientColor.a);
+        shader.setUniformf("u_ambientColor", ambientColor.r,
+                ambientColor.g,ambientColor.b,ambientColor.a);
         shader.setUniformf("u_minLightness", minLightness);
         shader.setUniformf("u_resolution", screenWidth, screenHeight);
         shader.setUniformi("u_activeLights", lightsRender.size());
@@ -128,9 +106,10 @@ public class LightingMainSystem implements Disposable {
 //        }
 
         // Устанавливаем параметры каждого источника света
+        //System.out.println(lightsRender.size());
         for (int i = 0; i < lightsRender.size() && i < 160; i++) {
             Light light = lightsRender.get(i);
-            if(light!=null) {
+            if(light != null) {
                 float[] xy = Main.RC.render_objZoom(light.position.x, light.position.y);
                 light.XRender = xy[0];
                 light.YRender = xy[1];
@@ -141,12 +120,16 @@ public class LightingMainSystem implements Disposable {
                 shader.setUniformf("u_lights[" + i + "].radius", light.radiusZoom + light.radiusZoom2);
                 shader.setUniformf("u_lights[" + i + "].transparency", light.transparency);
             }
-
         }
         //Batch.draw(LiquidShader.frameBuffer.getColorBufferTexture(), 0, 0);
         //batch.draw(TextureAtl.createSprite("Buffer2"),0,0,screenWidth,screenHeight);
         //batch.flush();
         batch.end();
+        for(Light light : LightListClear){
+            LightSystem.lights.remove(light);
+            lightsRender.remove(light);
+        }
+        LightListClear.clear();
         //batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         //batch.setShader(null);
     }
@@ -156,6 +139,63 @@ public class LightingMainSystem implements Disposable {
         lights.add(light);
         return light;
     }
+    public static void LightingRender(){
+        LightSystem.lightsRender.clear();
+        for(int i = 0;i< LightSystem.lights.size();i++){
+            LightingMainSystem.Light light = LightSystem.lights.get(i);
+            if(light!= null) {
+                float[] xy = Main.RC.render_objZoom(light.position.x, light.position.y);
+                light.XRender = xy[0];
+                light.YRender = xy[1];
+
+                if (light.XRender + LightSystem.limitLightingRender > 0 &&
+                        light.YRender + LightSystem.limitLightingRender > 0 &&
+                        light.XRender - LightSystem.limitLightingRender < Main.screenWidth &&
+                        light.YRender - LightSystem.limitLightingRender < Main.screenHeight &&
+                        light.work
+                ) {
+                    LightSystem.lightsRender.add(light);
+
+                }
+            }
+        }
+    }
+    public static void LightingRender2(Light light){
+        float[] xy = Main.RC.render_objZoom(light.position.x, light.position.y);
+        light.XRender = xy[0];
+        light.YRender = xy[1];
+//        light.radiusZoom = light.radius * Main.Zoom;
+//        light.radiusZoom2 = light.radiusZoom * 0.5f;
+
+        if (light.XRender + LightSystem.limitLightingRender > 0 &&
+                light.YRender + LightSystem.limitLightingRender > 0 &&
+                light.XRender - LightSystem.limitLightingRender < Main.screenWidth &&
+                light.YRender - LightSystem.limitLightingRender < Main.screenHeight &&
+                light.work
+        ) {
+            LightSystem.lightsRender.add(light);
+
+        }
+
+
+    }
+//    public static void LightingRenderRemove(Light light){
+//        float[] xy = Main.RC.render_objZoom(light.position.x, light.position.y);
+//        light.XRender = xy[0];
+//        light.YRender = xy[1];
+//
+//        if (light.XRender + LightSystem.limitLightingRender > 0 &&
+//                light.YRender + LightSystem.limitLightingRender > 0 &&
+//                light.XRender - LightSystem.limitLightingRender < Main.screenWidth &&
+//                light.YRender - LightSystem.limitLightingRender < Main.screenHeight &&
+//                light.work
+//        ) {
+//            LightSystem.lightsRender.add(light);
+//
+//        }
+//
+//
+//    }
 
     public void removeLight(Light light) {
         lights.remove(light);

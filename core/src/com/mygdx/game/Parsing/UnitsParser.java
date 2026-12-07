@@ -93,6 +93,7 @@ public class UnitsParser {
                 "  \"TrackXY\": [],\n" +
                 "  \"MedicConf\": 0,\n" +
                 "  \"Height\": 2,\n" +
+                "  \"Mass\": 50,\n" +
                 "  \"ClassUnit\": \"Transport\"\n" +
                 "}";
 
@@ -110,6 +111,7 @@ public class UnitsParser {
                 "  \"TrackXY\": [[-9,0],[9,0]],\n" +
                 "  \"MedicConf\": 0,\n" +
                 "  \"Height\": 1,\n" +
+                "  \"Mass\": 12,\n" +
                 "  \"ClassUnit\": \"Transport\"\n" +
                 "}";
 
@@ -127,6 +129,7 @@ public class UnitsParser {
                 "  \"Side\": [0,1],\n" +
                 "  \"MedicConf\": 0,\n" +
                 "  \"Height\": 1,\n" +
+                "  \"Mass\": 80,\n" +
                 "  \"ClassUnit\": \"Transport\"\n" +
                 "}";
 
@@ -143,6 +146,7 @@ public class UnitsParser {
                 "  \"TrackXY\": [[-22,0],[22,0]],\n" +
                 "  \"MedicConf\": 0,\n" +
                 "  \"Height\": 1,\n" +
+                "  \"Mass\": 50,\n" +
                 "  \"ClassUnit\": \"Transport\"\n" +
                 "}";
 
@@ -159,6 +163,7 @@ public class UnitsParser {
                 "  \"TrackXY\": [[-22,0],[22,0]],\n" +
                 "  \"MedicConf\": 0,\n" +
                 "  \"Height\": 1,\n" +
+                "  \"Mass\": 50,\n" +
                 "  \"ClassUnit\": \"Transport\"\n" +
                 "}";
         Create(Pz2AC,data);
@@ -174,6 +179,7 @@ public class UnitsParser {
                 "  \"TrackXY\": [[-22,0],[22,0]],\n" +
                 "  \"MedicConf\": 0,\n" +
                 "  \"Height\": 1,\n" +
+                "  \"Mass\": 50,\n" +
                 "  \"ClassUnit\": \"Transport\"\n" +
                 "}";
         Create(Pz2F,data);
@@ -189,6 +195,7 @@ public class UnitsParser {
                 "  \"TrackXY\": [[-22,0],[22,0]],\n" +
                 "  \"MedicConf\": 0,\n" +
                 "  \"Height\": 1,\n" +
+                "  \"Mass\": 50,\n" +
                 "  \"ClassUnit\": \"Transport\"\n" +
                 "}";
         Create(Pz2M,data);
@@ -207,6 +214,7 @@ public class UnitsParser {
                 "  \"TrackXY\": [],\n" +
                 "  \"MedicConf\": 3,\n" +
                 "  \"Height\": 1,\n" +
+                "  \"Mass\": 10,\n" +
                 "  \"ClassUnit\": \"SupportTransport\"\n" +
                 "}";
         Create(TrackRemount,data);
@@ -222,6 +230,7 @@ public class UnitsParser {
                 "  \"TrackXY\": [],\n" +
                 "  \"MedicConf\": 0,\n" +
                 "  \"Height\": 1,\n" +
+                "  \"Mass\": 10,\n" +
                 "  \"ClassUnit\": \"Transport\"\n" +
                 "}";
         Create(TrackSoldat,data);

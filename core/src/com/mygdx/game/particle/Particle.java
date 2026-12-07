@@ -11,6 +11,7 @@ import com.mygdx.game.method.*;
 import java.util.ArrayList;
 import java.util.LinkedList;
 
+import static com.mygdx.game.Shader.LightingMainSystem.LightListClear;
 import static com.mygdx.game.block.Block.BlockID;
 import static com.mygdx.game.main.Main.*;
 import static com.mygdx.game.method.Option.SoundConst;
@@ -55,7 +56,8 @@ public abstract class Particle {
         this.time_delete -= 1;
         if(this.time_delete <= 0){
             obj.remove(this);
-            LightSystem.removeLight(light);
+            LightListClear.add(light);
+            //LightSystem.removeLight(light);
         }
     }
     protected void spawn_flame(){

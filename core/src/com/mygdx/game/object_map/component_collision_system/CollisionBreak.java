@@ -8,6 +8,7 @@ import com.mygdx.game.unit.Unit;
 import java.awt.*;
 import java.awt.geom.Area;
 
+import static com.mygdx.game.Shader.LightingMainSystem.LightListClear;
 import static com.mygdx.game.main.Main.LightSystem;
 
 public class CollisionBreak extends ComponentCollisionSystem{
@@ -29,7 +30,8 @@ public class CollisionBreak extends ComponentCollisionSystem{
             Main.PacketServer.mapObject.add(new PacketMapObject());
             Main.PacketServer.mapObject.get(n).ix = ix;
             Main.PacketServer.mapObject.get(n).iy = iy;
-            LightSystem.lights.remove(Main.BlockList2D.get(iy).get(ix).objMap.light);
+            LightListClear.add(Main.BlockList2D.get(iy).get(ix).objMap.light);
+            //LightSystem.lights.remove(Main.BlockList2D.get(iy).get(ix).objMap.light);
             Main.BlockList2D.get(iy).get(ix).objMap = Main.VoidObj;
             //Main.BlockList2D.get(iy).get(ix).objMap.assets = "";
             //Main.BlockList2D.get(iy).get(ix).objMap.lighting

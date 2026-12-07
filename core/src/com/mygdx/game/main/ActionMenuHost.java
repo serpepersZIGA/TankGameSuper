@@ -305,13 +305,13 @@ public class ActionMenuHost extends ActionGame{
         Render.polyBatch.end();
         Batch.end();
         WeatherIteration(Batch);
-        LightSystem.begin(Batch);
         if(flame_spawn_time <= 0){flame_spawn_time=flame_spawn_time_max;}
         CycleDayNight.WorkTime();
         while (ThreadIterationBullet.isAlive()||ThreadIterationUnit.isAlive()||ThreadIterationDebris.isAlive()){
 
         }
         ActionGameHost.server_packet();
+        LightSystem.begin(Batch);
         Keyboard.LeftMouseClick = false;
 
     }

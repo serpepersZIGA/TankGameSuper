@@ -308,7 +308,7 @@ public class AI {
     public int[] block_detected_2(Unit tr){
         //System.out.println(tr.ID);
         int i = (int)(tr.tower_y*Main.WidthBlockDivided)-1;
-        int i2 = (int)(tr.tower_x/Main.WidthBlockDivided)-1;
+        int i2 = (int)(tr.tower_x*Main.WidthBlockDivided)-1;
         //Main.BlockList2D.get(i).get(i2).render_block = UpdateRegister.Update3;
         //System.out.println(tr.ID);
         if(!BlockList2D.get(i).get(i2).passability) {

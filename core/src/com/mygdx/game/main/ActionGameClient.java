@@ -2,7 +2,9 @@ package com.mygdx.game.main;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.GL20;
+import com.mygdx.game.Inventory.Inventory;
 import com.mygdx.game.Inventory.InventoryInterface;
+import com.mygdx.game.Network.TransportPacket;
 import com.mygdx.game.Shader.FlameShader;
 import com.mygdx.game.Shader.LiquidShader;
 import com.mygdx.game.bull.Bullet;
@@ -10,8 +12,6 @@ import com.mygdx.game.method.Keyboard;
 import com.mygdx.game.particle.Particle;
 import com.mygdx.game.unit.SpawnPlayer.SpawnPlayerPack;
 import com.mygdx.game.unit.Unit;
-
-import java.util.concurrent.ExecutionException;
 
 import static com.mygdx.game.Inventory.ItemObject.ItemList;
 import static com.mygdx.game.Sound.SoundPlay.soundPlayClient;
@@ -112,7 +112,7 @@ public class ActionGameClient extends ActionGame {
         Render.polyBatch.flush();
 
         FlameShader.FlameShaderIteration();
-        //Batch.setShader(LightSystem.shader);
+        Batch.setShader(LightSystem.shader);
         //Batch.flush();
         for(int i = 0;i<ItemList.size();i++){
             ItemList.get(i).IterationItemClient();
@@ -186,43 +186,89 @@ public class ActionGameClient extends ActionGame {
         Render.polyBatch.end();
         Batch.end();
         WeatherIteration(Batch);
-        LightSystem.begin(Batch);
         //PackUpdateUnit();
         while (ThreadIterationBullet.isAlive()||ThreadIterationUnit.isAlive()||ThreadIterationDebris.isAlive()){
 
         }
-        for(Bullet bullet : Bullet.BulletListClear){
-            bullet.clearClient();
-            //Bullet.BulletListClear.remove(bullet);
-        }
-        for (int i2 = 0;i2<BulletAddList.size();i2++){
-            Bullet bullet = BulletAddList.get(i2);
-            ConfBulletAdd = false;
-            for(int i = 0;i<BulletList.size();i++) {
-                //Bullet bull = BulletList.get(i);
-                if(BulletList.get(i) == null) {
-                    bullet.ind = i;
-                    Bullet.BulletListInd.add(bullet.ind);
-                    BulletList.set(i,bullet);
-                    ConfBulletAdd = true;
-                    break;
-                }
-            }
-            if(!ConfBulletAdd) {
-                bullet.ind = BulletList.size();
-                Bullet.BulletListInd.add(bullet.ind);
-                BulletList.add(bullet);
-            }
-        }
-        Bullet.BulletListClear.clear();
-        BulletAddList.clear();
+        client_main();
+        LightSystem.begin(Batch);
+    }
+    protected static boolean ConfBulletAdd;
+    protected static void client_main(){
         for (Particle particle : Particle.ClearLiquidList){
             LiquidList.remove(particle);
         }
         Particle.ClearLiquidList.clear();
-    }
-        protected static boolean ConfBulletAdd;
+        for(Bullet bullet : Bullet.BulletListClear){
+            bullet.clearClient();
+            //Bullet.BulletListClear.remove(bullet);
+        }
+        Bullet.BulletListClear.clear();
 
+
+        R_LOCK.lock();
+        try {
+
+            for (int i2 = 0;i2<BulletAddList.size();i2++){
+                Bullet bullet = BulletAddList.get(i2);
+
+                if(bullet != null) {
+                    ConfBulletAdd = false;
+                    for (int i = 0; i < BulletList.size(); i++) {
+                        //Bullet bull = BulletList.get(i);
+                        if (BulletList.get(i) == null) {
+                            bullet.ind = i;
+                            Bullet.BulletListInd.add(bullet.ind);
+                            BulletList.set(i, bullet);
+                            ConfBulletAdd = true;
+                            break;
+                        }
+                    }
+                    if (!ConfBulletAdd) {
+                        bullet.ind = BulletList.size();
+                        Bullet.BulletListInd.add(bullet.ind);
+                        BulletList.add(bullet);
+                    }
+                }
+            }
+            BulletAddList.clear();
+            if(Main.ClientClearUnitConf) {
+                Main_client.UnitCreate(ClientAddUnitList);
+//                System.out.println(ClientAddUnitList.size()+" rgfr");
+
+                boolean conf = false;
+                for (int i = 0; i < ClientAddUnitList.size(); i++) {
+                    TransportPacket packet = ClientAddUnitList.get(i);
+                    UnitList.get(i).inventory = new Inventory(InventoryClientAdd.get(i));
+                    UnitList.get(i).equipment = new Inventory(EquipmentClientAdd.get(i));
+                    if (IDClient == packet.IDClient) {
+                        conf = true;
+                        RC.MainUnit = UnitList.get(i);
+                        inventoryMain.inventory = RC.MainUnit.inventory;
+                        equipmentMain.inventory = RC.MainUnit.equipment;
+                        inventoryMain.inventory.inventoryStr = InventoryClientAdd.get(i);
+                        equipmentMain.inventory.inventoryStr = EquipmentClientAdd.get(i);
+                        inventoryMain.SlotGenerationClient();
+                        equipmentMain.SlotGenerationClient();
+                    }
+
+                }
+                if (!conf) {
+                    RC.MainUnit = null;
+                    inventoryMain.inventory = null;
+                    equipmentMain.inventory = null;
+                    InventoryInterface.SlotBuffer = null;
+                }
+                Main.ClientClearUnitConf = false;
+                ClientAddUnitList.clear();
+
+            }
+        }
+        finally {
+            R_LOCK.unlock();
+        }
+
+    }
     protected static class IterationDebris implements Runnable{
         public void run() {
             for (int i = 0;i< DebrisList.size();i++){

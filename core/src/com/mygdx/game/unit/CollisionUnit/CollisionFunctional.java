@@ -359,45 +359,135 @@ public abstract class CollisionFunctional{
         } else {
             mass2 = 1f;
         }
+
+        //float v1 = (float) (atan2(unit.tower_y - unit2.tower_y, unit.tower_x - unit2.tower_x))-90;
+        float x = (unit.SpeedInertionX*mass1 - unit2.SpeedInertionX*mass2);
+        float y = (unit.SpeedInertionY*mass1 - unit2.SpeedInertionY*mass2);
+//        float SpeedRotation = (float) atan2(unit.SpeedInertionY-unit2.SpeedInertionY,
+//                unit.SpeedInertionX-unit2.SpeedInertionX);
+
+//        float u1 = (float) (1f - abs(abs(cos(SpeedRotation))-abs(sin(unit.rotation_corpus*PR))));
+//        float u2 = (float) (1f - abs(abs(cos(SpeedRotation+Math.PI))-abs(sin(unit2.rotation_corpus*PR))));
+        float[]X =  SpeedXYCorrect(unit.SpeedInertionX,unit2.SpeedInertionX,
+                -(x * mass2),x * mass1);
+        float[]Y = SpeedXYCorrect(unit.SpeedInertionY,unit2.SpeedInertionY,
+                -(y * mass2),y * mass1);
+        unit.SpeedInertionX = X[0];
+        unit.SpeedInertionY = Y[0];
+        unit2.SpeedInertionX = X[1];
+        unit2.SpeedInertionY = Y[1];
+//        unit2.SpeedInertionX += x * mass1;
+//        unit2.SpeedInertionY += y * mass1;
+//
+//
+//        unit.SpeedInertionX -= x * mass2;
+//        unit.SpeedInertionY -= y * mass2;
+
+//        unit2.SpeedInertionX *= 0.9f;
+//        unit2.SpeedInertionY *= 0.9f;
+//        unit.SpeedInertionX *= 0.9f;
+//        unit.SpeedInertionY *= 0.9f;
+
         //unit2.speed *= 0.95f;
         //unit.speed *= 0.95f;
         //float rotation = (float) atan2(unit.tower_x-unit2.tower_x,unit.tower_y-unit2.tower_y);
-        float x = (unit.SpeedInertionX*mass1 - unit2.SpeedInertionX*mass2);
-        float y = (unit.SpeedInertionY*mass1 - unit2.SpeedInertionY*mass2);
-        unit2.SpeedInertionX += x*mass1;
-        unit2.SpeedInertionY += y*mass1;
-        unit.SpeedInertionX -=  x*mass2;
-        unit.SpeedInertionY -=  y*mass2;
+        //float v1 = (float) (atan2(unit.tower_y - unit2.tower_y, unit.tower_x - unit2.tower_x) * RP)-90;
+
+        //unit.speed *= 0.9f;
+        //unit2.speed *= 0.9f;
+//        float x1 = x*mass1;
+//        float y1 = y*mass1;
+//
+//        float x2 =  -x*mass2;
+//        float y2 =  -y*mass2;
+//
+//        unit2.SpeedInertionX += x1;
+//        unit2.SpeedInertionY += y1;
+//        unit.SpeedInertionX +=  x2;
+//        unit.SpeedInertionY +=  y2;
+
 
 //        unit2.x += (float) (2*sin(rotation));
 //        unit2.y += (float) (2*cos(rotation));
 //        unit.x +=  (float) (2*sin(rotation));
 //        unit.y +=  (float) (2*cos(rotation));
 
-//        float v1 = (float) (atan2(unit.y - unit2.y, unit.x - unit2.x) * RP);
-//        float v2 = (float) (atan2(unit2.y - unit.y, unit2.x - unit.x) * RP);
-//        unit.x -= (float) (unit.SpeedInertionX*sin(v1));
-//        unit.y -= (float) (unit.SpeedInertionY*cos(v1));
+        //float v1 = (float) (atan2(unit.TargetConstY - unit2.TargetConstY, unit.TargetConstX - unit2.TargetConstX) * RP)-90;
+//        float v2 = (float) (atan2(unit2.tower_y - unit.tower_y, unit2.tower_x - unit.tower_x) * RP)-90;
+//        float v2 = v1+180;
+//        unit.x -= (float) (6*sin(v1));
+//        unit.y -= (float) (6*cos(v1));
 //
-//        unit2.x -= (float) (unit2.SpeedInertionX*sin(v2));
-//        unit2.y -= (float) (unit2.SpeedInertionY*cos(v2));
+//        unit2.x -= (float) (6*sin(v2));
+//        unit2.y -= (float) (6*cos(v2));
 
         if(unit2.x< unit.x) {
-            unit2.x -= 1f;
-            unit.x += 1f;
+            unit2.x -= 3f;
+            unit.x += 3f;
         }
         else if(unit2.x> unit.x) {
-            unit2.x += 1f;
-            unit.x -= 1f;
+            unit2.x += 3f;
+            unit.x -= 3f;
         }
         if(unit2.y< unit.y) {
-            unit2.y -= 1f;
-            unit.y += 1f;
+            unit2.y -= 3f;
+            unit.y += 3f;
         }
         else if(unit2.y> unit.y) {
-            unit2.y += 1f;
-            unit.y -= 1f;
+            unit2.y += 3f;
+            unit.y -= 3f;
         }
+    }
+    private static float SpeedBuffer1,SpeedBuffer2,SpeedBig;
+    private static boolean SpeedNumber;
+    private static float[] SpeedXYCorrect(float Speed1,float Speed2
+            ,float SpeedAcceleration1,float SpeedAcceleration2){
+        if((Speed1<0&&Speed2<0)){
+            if(Speed1<Speed2){
+                SpeedBig = Speed1;
+                SpeedBuffer1 = Speed1 + abs(SpeedAcceleration1);
+                SpeedBuffer2 = Speed2 - abs(SpeedAcceleration2);
+                if(SpeedBuffer2<SpeedBig){
+                    SpeedBuffer2 = SpeedBig;
+                }
+            }
+            else {
+                SpeedBig = Speed2;
+                SpeedBuffer1 = Speed1 - abs(SpeedAcceleration1);
+                SpeedBuffer2 = Speed2 + abs(SpeedAcceleration2);
+                if(SpeedBuffer1<SpeedBig){
+                    SpeedBuffer1 = SpeedBig;
+                }
+            }
+
+
+        }
+        else if((Speed1>0&&Speed2>0)){
+            if(Speed1>Speed2){
+                SpeedBig = Speed1;
+                SpeedBuffer1 = Speed1 - abs(SpeedAcceleration1);
+                SpeedBuffer2 = Speed2 + abs(SpeedAcceleration2);
+                if(SpeedBuffer2>SpeedBig){
+                    SpeedBuffer2 = SpeedBig;
+                }
+            }
+            else {
+                SpeedBig = Speed2;
+                SpeedBuffer1 = Speed1 + abs(SpeedAcceleration1);
+                SpeedBuffer2 = Speed2 - abs(SpeedAcceleration2);
+                if(SpeedBuffer1>SpeedBig){
+                    SpeedBuffer1 = SpeedBig;
+                }
+            }
+
+        }
+        else {
+            Speed1+=SpeedAcceleration1;
+            Speed2+=SpeedAcceleration2;
+            return new float[]{Speed1,Speed2};
+        }
+
+        return new float[]{SpeedBuffer1,SpeedBuffer2};
     }
     public static void MethodCollisionSoldatSoldat(Unit unit, Unit unit2){
         if(unit.x>unit2.x){
@@ -418,17 +508,28 @@ public abstract class CollisionFunctional{
         }
     }
     public static void MethodCollisionTransportSoldatAlly(Unit unit, Unit unit2){
-        if(unit.x>unit2.x){
-            unit2.x -= 2;
+
+        float speedX =abs(unit.SpeedInertionX)*2;
+        float speedY =abs(unit.SpeedInertionY)*2;
+        //unit2.y+=unit.SpeedInertionY;
+        unit.SpeedInertionX *=0.97f;
+        unit.SpeedInertionY *=0.97f;
+        unit2.speed *= 0;
+        if(unit.tower_x>unit2.tower_x){
+            unit2.x -= speedX;
+            unit.x += 0.2f;
         }
-        else if(unit.x<unit2.x){
-            unit2.x += 2;
+        else if(unit.tower_x<unit2.tower_x){
+            unit2.x += speedX;
+            unit.x -= 0.2f;
         }
-        if(unit.y>unit2.y){
-            unit2.y -= 2;
+        if(unit.tower_y>unit2.tower_y){
+            unit2.y -= speedY;
+            unit.y += 0.2f;
         }
-        else if(unit.y<unit2.y){
-            unit2.y += 2;
+        else if(unit.tower_y<unit2.tower_y){
+            unit2.y += speedY;
+            unit.y -= 0.2f;
         }
     }
 }

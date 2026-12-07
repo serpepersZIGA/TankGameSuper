@@ -1,5 +1,6 @@
 package com.mygdx.game.bull;
 import com.mygdx.game.Network.BullPacket;
+import com.mygdx.game.Shader.LightingMainSystem;
 import com.mygdx.game.bull.Updater.UpdateRegister;
 import com.mygdx.game.bull.Updater.UpdaterBullet;
 import com.mygdx.game.main.Main;
@@ -21,6 +22,8 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.LinkedList;
 
+import static com.mygdx.game.Shader.LightingMainSystem.LightingRender;
+import static com.mygdx.game.Shader.LightingMainSystem.LightingRender2;
 import static com.mygdx.game.bull.BulletRegister.*;
 import static com.mygdx.game.main.Main.*;
 import static com.mygdx.game.method.pow2.pow2;
@@ -465,6 +468,13 @@ public abstract class Bullet implements Serializable,Cloneable {
             if (BlockList2D.get(yMap).get(xMap).passability & height == 1){this.clear_sost = true;
                 if(FlameSpawn) {
                     BuildingList.get(BlockList2D.get(yMap).get(xMap).iBuilding).time_flame += 10;
+                    for(LightingMainSystem.Light light :
+                            BuildingList.get(BlockList2D.get(yMap).get(xMap)
+                                    .iBuilding).Lighting){
+                        light.work = true;
+                        //LightingRender2(light);
+                    }
+                    LightingRender();
                 }
             }
         }

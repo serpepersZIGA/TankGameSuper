@@ -109,6 +109,8 @@ public class CollisionMethodGlobal {
                             CollisionFunctional.MethodCollisionTransportSoldatAlly(unit1, unit2);
                         } else {
                             unit2.hp = -1;
+                            //unit1.SpeedInertionX *=0.95f;
+                            //unit1.SpeedInertionY *=0.95f;
                             CollisionFunctional.MethodCollisionTransportSoldatAlly(unit1, unit2);
                         }
                     }

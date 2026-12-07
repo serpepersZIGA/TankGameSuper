@@ -27,6 +27,7 @@ import com.mygdx.game.unit.*;
 import com.mygdx.game.unit.SpawnPlayer.*;
 
 import static com.mygdx.game.Inventory.ItemObject.ItemList;
+import static com.mygdx.game.Shader.LightingMainSystem.LightingRender;
 import static com.mygdx.game.Sound.SoundRegister.SoundPack;
 import static com.mygdx.game.build.BuildRegister.BuildingID;
 import static com.mygdx.game.build.BuildRegister.PacketBuilding;
@@ -131,15 +132,18 @@ public class ClientMain extends Listener {
 
             PacketUnit = ((PacketServer) p).player;
             i = 0;
-//            ArrayList<PacketInventory> InventoryPack = ((PackerServer) p).inventory;
-//            ArrayList<PacketInventory> InventoryPack2 = ((PackerServer) p).equipment;
-            //if(UnitList.size() == PacketUnit.size()) {
-                for (Unit unit : UnitList) {
-                    if(PacketUnit.size() >i) {
-                        player_data(unit, PacketUnit.get(i));
+            if(UnitList.size()==PacketUnit.size()) {
+                for (int i = 0; i < UnitList.size(); i++) {
+                    Unit unit = UnitList.get(i);
+                    TransportPacket packet = PacketUnit.get(i);
+
+                    if (Objects.equals(packet.ID, unit.ID)) {
+                        player_data(unit,packet);
                     }
-                    i++;
                 }
+            }
+//
+
             //}
             //else {
                 //UnitCreate();
@@ -187,15 +191,6 @@ public class ClientMain extends Listener {
                 PacketServer.debrisConf = false;
             }
             //ActionGameClient.PackUpdateUnit();
-
-            PacketMapObjects = ((PacketServer) p).mapObject;
-            for (PacketMapObject packetMapObject : PacketMapObjects) {
-                LightSystem.lights.removeIf(light -> BlockList2D.get(packetMapObject.iy).get(packetMapObject.ix).objMap.light == light);
-
-                BlockList2D.get(packetMapObject.iy).get(packetMapObject.ix).objMap
-                        = new VoidObject();
-                //KeyboardObj.zoom_const();
-            }
             SoundPack.addAll(((PacketServer) p).sound);
 
 
@@ -244,16 +239,39 @@ public class ClientMain extends Listener {
                 return;
             }
             packetUnitUpdate = (PacketUnitUpdate)p;
-            ArrayList<String[][]>inventoryClient = ((PacketUnitUpdate) p).inventory;
-            ArrayList<String[][]>equipmentClient = ((PacketUnitUpdate) p).equipment;
+            if(packetUnitUpdate.ConfMapObject){
+                PacketMapObjects = packetUnitUpdate.packServer.mapObject;
+                for (PacketMapObject packetMapObject : PacketMapObjects) {
+                    LightSystem.lights.removeIf(light -> BlockList2D.get(packetMapObject.iy).get(packetMapObject.ix).objMap.light == light);
+
+                    BlockList2D.get(packetMapObject.iy).get(packetMapObject.ix).objMap
+                            = new VoidObject();
+                    //KeyboardObj.zoom_const();
+                }
+                LightingRender();
+
+            }
             //int idClient = ((PacketUnitUpdate) p).IDClient;
 
 
-
-
-            if(packetUnitUpdate.ConfUnit){
-                UnitCreate(packetUnitUpdate.packServer.player);
-            }
+            R_LOCK.lock();
+            try {
+                ArrayList<String[][]> inventoryClient = ((PacketUnitUpdate) p).inventory;
+                ArrayList<String[][]> equipmentClient = ((PacketUnitUpdate) p).equipment;
+                if ((packetUnitUpdate.ConfUnit)
+                && packetUnitUpdate.packServer != null) {
+//                R_LOCK.lock();
+//                try {
+//                    Main_client.UnitCreate(packetUnitUpdate.packServer.player);
+//                }
+//                finally {
+//                    R_LOCK.unlock();
+//                }
+                    InventoryClientAdd = inventoryClient;
+                    EquipmentClientAdd = equipmentClient;
+                    ClientClearUnitConf = true;
+                    ClientAddUnitList = packetUnitUpdate.packServer.player;
+                }
 //            if(packetUnitUpdate.ConfDebris){
 //                DebrisList.clear();
 //                for (DebrisPacket packetDebris : PacketDebris) {
@@ -264,28 +282,9 @@ public class ClientMain extends Listener {
 //                PacketServer.debrisConf = false;
 //                return;
 //            }
-            if(packetUnitUpdate.packServer != null & packetUnitUpdate.ConfInventory) {
-                boolean conf = false;
-                for (int i = 0; i < packetUnitUpdate.packServer.player.size(); i++) {
-                    TransportPacket packet = packetUnitUpdate.packServer.player.get(i);
-                    UnitList.get(i).inventory
-                            = new Inventory(inventoryClient.get(i));
-                    UnitList.get(i).equipment = new Inventory(equipmentClient.get(i));
-                    if (IDClient == packet.IDClient) {
-                        conf = true;
-                        inventoryMain.inventory = RC.MainUnit.inventory;
-                        equipmentMain.inventory = RC.MainUnit.equipment;
-                        inventoryMain.SlotGenerationClient();
-                        equipmentMain.SlotGenerationClient();
-                    }
-
-                }
-                if(!conf){
-                    RC.MainUnit = null;
-                    inventoryMain.inventory = null;
-                    equipmentMain.inventory = null;
-                    InventoryInterface.SlotBuffer = null;
-                }
+            }
+            finally {
+                R_LOCK.unlock();
             }
             //System.out.println(packetUnitUpdate.ItemPack.size()+" "+packetUnitUpdate.ItemPack.get(0).ID);
             if(packetUnitUpdate.ConfItem) {
@@ -526,7 +525,8 @@ public class ClientMain extends Listener {
 
     public void debris_create(DebrisPacket debris){
         Unit unit = Unit.IDList.get(debris.UnitID);
-        DebrisList.add(new UnitPattern(unit.CorpusUnit, debris.UnitID,debris.x,debris.y,debris.rotation,0,1));
+        DebrisList.add(new UnitPattern(unit.CorpusUnit, debris.UnitID,debris.x,debris.y,debris.rotation,
+                0,1,0,0,0));
     }
 
     public void UnitCreate(ArrayList<TransportPacket>PacketUnit) {
@@ -534,13 +534,13 @@ public class ClientMain extends Listener {
         Unit unitBuf;
         for (TransportPacket pack : PacketUnit) {
             unitBuf = Unit.IDList.get(pack.ID).UnitAdd(0,0,pack.host,pack.team);
-            R_LOCK.lock();
-            try {
+            //R_LOCK.lock();
+            //try {
                 UnitList.add(unitBuf);
-            }
-            finally {
-                R_LOCK.unlock();
-            }
+            //}
+            //finally {
+               // R_LOCK.unlock();
+            //}
             unitBuf.control = RegisterControl.controllerBot;
             UnitDataCreate(pack,unitBuf);
 //            if(){

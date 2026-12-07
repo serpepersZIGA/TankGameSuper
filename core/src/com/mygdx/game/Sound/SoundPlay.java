@@ -34,13 +34,15 @@ public class SoundPlay {
     }
     public static void soundPlayClient(){
         SoundPacket pack;
-        while (!SoundRegister.SoundPack.isEmpty()) {
-            pack =  SoundRegister.SoundPack.get(0);
-            SoundPlay.sound((Sound) IDSound.get(pack.ID)[0], (float)
-                    (1f-sqrt(pow2(RC.x2-pack.x)+pow2(RC.y2-pack.y))* SoundConst)*SoundProcent);
-            SoundRegister.SoundPack.remove(pack);
+        for(int i = 0;i< SoundPack.size();i++){
+            pack =  SoundRegister.SoundPack.get(i);
+            if(pack != null) {
+                SoundPlay.sound((Sound) IDSound.get(pack.ID)[0], (float)
+                        (1f - sqrt(pow2(RC.x2 - pack.x) + pow2(RC.y2 - pack.y)) * SoundConst) * SoundProcent);
+            }
+            //SoundRegister.SoundPack.remove(pack);
         }
-
+        SoundRegister.SoundPack.clear();
     }
 }
 

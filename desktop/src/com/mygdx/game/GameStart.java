@@ -12,7 +12,7 @@ import com.mygdx.game.main.Main;
 // Please note that on macOS your application needs to be started with the -XstartOnFirstThread JVM argument
 public class GameStart {
 	public static Lwjgl3ApplicationConfiguration config;
-	public static int WidthWindow,HeightWindow;
+	public static int WidthWindow,HeightWindow,Monitor;
 	public static void main (String[] arg) {
 		config = new Lwjgl3ApplicationConfiguration();
         config.setOpenGLEmulation(Lwjgl3ApplicationConfiguration.GLEmulation.GL30, 3, 0);
@@ -20,8 +20,8 @@ public class GameStart {
 
 		GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
 		GraphicsDevice[] devices = ge.getScreenDevices();
-
-		GraphicsConfiguration gc = devices[0].getDefaultConfiguration();
+		WindowSize("WindowSize/NumberMonitor.txt");
+		GraphicsConfiguration gc = devices[Monitor].getDefaultConfiguration();
 		Rectangle bounds = gc.getBounds(); // logical pixels / user space
 		AffineTransform tx = gc.getDefaultTransform(); // maps user->device
 		double scaleX = tx.getScaleX();
@@ -55,25 +55,15 @@ public class GameStart {
 		}
 		String TxT = result.toString();
 		String TotalTxT = "";
-		String X = "";
-		String Y = "";
-		int conf = 0;
 		for (int i = 0; i < TxT.length(); i++) {
 			char c = TxT.charAt(i);
-			if(c == ':'){
-				if(conf == 0){
-					X = TotalTxT;
-				}
-				else if(conf == 1){
-					Y = TotalTxT;
-				}
-				TotalTxT = "";
-				conf += 1;
-			}
-			else if(c == ';'){
-				WidthWindow = Integer.parseInt(X);
-				HeightWindow = Integer.parseInt(Y);
+
+			if(c == ';'){
+				Monitor = Integer.parseInt(TotalTxT);
 				return;
+			}
+			else if(c == ' '|| c == '\n'){
+
 			}
 			else{
 				TotalTxT = TotalTxT + c;
@@ -90,7 +80,7 @@ public class GameStart {
 			myFile.createNewFile();
 		} catch (IOException ignored) {
 		}
-		String data = "1920:1080:;";
+		String data = "0;";
 		//Path file = Paths.get(path);
 		try {
 			PrintWriter out = new PrintWriter(path);

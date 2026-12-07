@@ -20,6 +20,8 @@ import java.util.ArrayList;
 
 import static Data.DataImage.TextureAtl;
 import static com.mygdx.game.FunctionalComponent.FunctionalBuilding.FunctionalComponentBuildingRegister.FlameBuild;
+import static com.mygdx.game.Shader.LightingMainSystem.LightingRender;
+import static com.mygdx.game.Shader.LightingMainSystem.LightingRender2;
 import static com.mygdx.game.main.Main.*;
 
 
@@ -155,8 +157,7 @@ public class Building implements Serializable,Cloneable {
                 //System.out.println(x_light+" "+y_light);
                 LightingMainSystem.Light light = LightSystem.addLight().set(x_light,y_light
                         ,new Color(RGBFlame[0],RGBFlame[1],RGBFlame[2],0.3f),
-                        2f,420,0.2f);
-                light.work = false;
+                        2f,420,0.2f,false);
                 Lighting.add(light);
 //                LightSystem.addLight().set(this.x,this.y,new Color(RGBFlame[0],RGBFlame[1]
 //                        ,RGBFlame[2],0.3f),3.2f,420,0.2f);
@@ -236,6 +237,7 @@ public class Building implements Serializable,Cloneable {
 
     public void flame_build(){
         if(this.time_flame>0){
+            LightTotal = false;
             this.time_flame -= 1;
             //iteration_light_build();
 //            for (int[] ints : xy_light_render) {
@@ -283,12 +285,18 @@ public class Building implements Serializable,Cloneable {
             }
         }
         else {
-            for(LightingMainSystem.Light light : Lighting){
-                light.work = false;
+            if(!LightTotal) {
+                for (LightingMainSystem.Light light : Lighting) {
+                    light.work = false;
+                }
+                LightingRender();
             }
+            LightTotal = true;
+            //LightingRender();
             this.brightness = 0;
         }
     }
+    private boolean LightTotal;
 
     @Override final
     public Building clone() {

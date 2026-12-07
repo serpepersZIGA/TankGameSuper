@@ -24,7 +24,6 @@ import static com.mygdx.game.Inventory.ItemObject.ItemList;
 import static com.mygdx.game.main.Main.*;
 import static com.mygdx.game.Inventory.Item.IDListItem;
 import static com.mygdx.game.method.Keyboard.ZoomTower2;
-import static com.mygdx.game.unit.Unit.IDList;
 
 public class ServerMain extends Listener {
     public static Server Server;
@@ -109,7 +108,7 @@ public class ServerMain extends Listener {
         }
         ItemObject.ConfSentPackItem = true;
         ItemObject.PacketAdd();
-        PacketServer.unitConf = true;
+        Main.unitConf = true;
         PacketBuildingServer.FlameLight = CycleTimeDay.lightFlame;
         Server.sendToAllTCP(PacketBuildingServer);
         PacketBuildingServer.ObjectMapPack.clear();
@@ -193,7 +192,7 @@ public class ServerMain extends Listener {
 //            unitBuf.inventory.ItemAdd(ItemRegister.MedicineT1);
 //            unitBuf.inventory.ItemAdd(ItemRegister.MedicineT1);
 
-            PacketServer.InventoryConf = true;
+            Main.unitConf = true;
 //            if(!p.equals(new SpawnPlayerVoid())) {
 //                int i2 = Main.UnitList.size();
 //                ((PlayerSpawnData) p).SpawnPlayer(false);
@@ -248,11 +247,11 @@ public class ServerMain extends Listener {
                         //UnitList.get((pack).ID).SlotInventory[(pack).x][(pack).y].item = null;
                     }
                 }
-                PacketServer.InventoryConf = true;
+                Main.unitConf = true;
 
 
             }
-            PacketServer.InventoryConf = true;
+            Main.unitConf = true;
 
 
             return;
@@ -280,7 +279,7 @@ public class ServerMain extends Listener {
             ItemObject.PacketAdd();
             equipmentMain.InventoryReload(unit);
 
-            PacketServer.InventoryConf = true;
+            Main.unitConf = true;
             return;
 
 
@@ -308,7 +307,7 @@ public class ServerMain extends Listener {
             }
             equipmentMain.InventoryReload(unit);
 
-            PacketServer.InventoryConf = true;
+            Main.unitConf = true;
             //packetInventoryServer();
 //            if(UnitList.get(pack.i).inventory.InventorySlots[pack.x][pack.y]!= null) {
 //                Item itemBuff1 = UnitList.get(pack.i).inventory.InventorySlots[pack.x][pack.y];
@@ -330,8 +329,7 @@ public class ServerMain extends Listener {
                 Unit unit = UnitList.get(i);
                 if(unit.nConnect == ((ConnectPlayer) p).IDPlayerConnect){
                     if(((ConnectPlayer) p).conf) {
-                        PacketServer.unitConf = true;
-                        PacketServer.InventoryConf = true;
+                        Main.unitConf = true;
                     }
                     else{
                         unit.Zoom = ((ConnectPlayer) p).Zoom;

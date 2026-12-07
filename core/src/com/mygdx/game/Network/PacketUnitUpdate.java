@@ -5,7 +5,7 @@ import com.mygdx.game.Inventory.ItemPacket;
 import java.util.ArrayList;
 
 public class PacketUnitUpdate {
-    public boolean ConfDebris,ConfUnit,ConfItem,ConfInventory;
+    public boolean ConfDebris,ConfUnit,ConfItem,ConfMapObject;
     public PacketServer packServer;
     public ArrayList<ItemPacket>ItemPack;
     public ArrayList<BullPacket>bull;

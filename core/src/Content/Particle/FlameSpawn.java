@@ -19,7 +19,7 @@ public class FlameSpawn extends Particle {
         grass_delete();
         rgb = RGBFlame;
         light = LightSystem.addLight().set(this.x,this.y,new Color(RGBFlame[0],RGBFlame[1]
-                ,RGBFlame[2],0.3f),3.2f,420,0.2f);
+                ,RGBFlame[2],0.3f),3.2f,420,0.2f,true);
 
     }
     @Override final

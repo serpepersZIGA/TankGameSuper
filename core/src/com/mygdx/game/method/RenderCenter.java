@@ -8,6 +8,7 @@ import com.mygdx.game.unit.Unit;
 
 import java.util.ArrayList;
 
+import static com.mygdx.game.Shader.LightingMainSystem.LightingRender;
 import static com.mygdx.game.block.Block.BlockID;
 import static com.mygdx.game.main.Main.BuildingList;
 import static com.mygdx.game.main.Main.LightSystem;
@@ -90,20 +91,20 @@ public class RenderCenter {
                     }
                 }
             }
-            LightSystem.lightsRender.clear();
-            for(int i = 0;i<LightSystem.lights.size();i++){
-                LightingMainSystem.Light light = LightSystem.lights.get(i);
-                if(light != null) {
-                    if (light.XRender + LightSystem.limitLightingRender > 0 &
-                            light.YRender + LightSystem.limitLightingRender > 0 &
-                            light.XRender - LightSystem.limitLightingRender < Main.screenWidth &
-                            light.YRender - LightSystem.limitLightingRender < Main.screenHeight
-                    ) {
-                        LightSystem.lightsRender.add(light);
-
-                    }
-                }
-            }
+//            LightSystem.lightsRender.clear();
+//            for(int i = 0;i<LightSystem.lights.size();i++){
+//                LightingMainSystem.Light light = LightSystem.lights.get(i);
+//                if(light != null) {
+//                    if (light.XRender + LightSystem.limitLightingRender > 0 &
+//                            light.YRender + LightSystem.limitLightingRender > 0 &
+//                            light.XRender - LightSystem.limitLightingRender < Main.screenWidth &
+//                            light.YRender - LightSystem.limitLightingRender < Main.screenHeight
+//                    ) {
+//                        LightSystem.lightsRender.add(light);
+//
+//                    }
+//                }
+//            }
             Main.TickBlock = 0;
 
         }
@@ -122,20 +123,21 @@ public class RenderCenter {
         if(render_y_min <0){render_y_min = 0;}
         else if(render_y_max >Main.yMap){render_y_max = Main.yMap;}
         BuildingConst();
-        LightSystem.lightsRender.clear();
-        for(int i = 0;i<LightSystem.lights.size();i++){
-            LightingMainSystem.Light light = LightSystem.lights.get(i);
-            if (light != null) {
-                if (light.XRender + LightSystem.limitLightingRender > 0 &
-                        light.YRender + LightSystem.limitLightingRender > 0 &
-                        light.XRender - LightSystem.limitLightingRender < Main.screenWidth &
-                        light.YRender - LightSystem.limitLightingRender < Main.screenHeight
-                ) {
-                    LightSystem.lightsRender.add(light);
-
-                }
-            }
-        }
+        LightingRender();
+//        LightSystem.lightsRender.clear();
+//        for(int i = 0;i<LightSystem.lights.size();i++){
+//            LightingMainSystem.Light light = LightSystem.lights.get(i);
+//            if (light != null) {
+//                if (light.XRender + LightSystem.limitLightingRender > 0 &
+//                        light.YRender + LightSystem.limitLightingRender > 0 &
+//                        light.XRender - LightSystem.limitLightingRender < Main.screenWidth &
+//                        light.YRender - LightSystem.limitLightingRender < Main.screenHeight
+//                ) {
+//                    LightSystem.lightsRender.add(light);
+//
+//                }
+//            }
+//        }
 
     }
     public void BuildingConst(){

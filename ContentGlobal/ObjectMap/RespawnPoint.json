@@ -8,6 +8,6 @@
   "HP":120,
   "LightingConf":true,
   "Lighting":600,
-  "SpawnUnit": false,
+  "SpawnUnit": true,
   "Respawn": true
 }

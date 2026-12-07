@@ -14,6 +14,7 @@ import com.mygdx.game.MapFunction.MapScan;
 import com.mygdx.game.Network.PacketServer;
 import com.mygdx.game.Network.PacketBuildingServer;
 import com.mygdx.game.Network.Packet_client;
+import com.mygdx.game.Network.TransportPacket;
 import com.mygdx.game.Parsing.*;
 import com.mygdx.game.Shader.LightingMainSystem;
 import com.mygdx.game.Sound.SoundRegister;
@@ -89,7 +90,7 @@ public class Main extends ApplicationAdapter {
 	public static float Zoom = 1,ZoomWindowX,ZoomWindowY;
 	public static AI Ai;
 	public static ActionGame ActionGameMain;
-	public static boolean GameStart;
+	public static boolean GameStart,unitConf;
 	public static int FPS;
 	public static boolean GameHost;
 	public static int width_block_2,x_block,y_block,width_block= 70,quantity_width,quantity_height;
@@ -132,6 +133,9 @@ public class Main extends ApplicationAdapter {
 	public static final Lock R_LOCK = new ReentrantLock();
 	public static int portConst = 0;
 	public static int[] RespawnPoint;
+	public static boolean ClientClearUnitConf;
+	public static ArrayList<TransportPacket>ClientAddUnitList = new ArrayList<>();
+	public static ArrayList<String[][]>InventoryClientAdd,EquipmentClientAdd;
 
 
 

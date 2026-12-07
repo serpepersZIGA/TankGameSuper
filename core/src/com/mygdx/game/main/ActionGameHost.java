@@ -1,24 +1,16 @@
 package com.mygdx.game.main;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.GL30;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.Sprite;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.mygdx.game.Inventory.InventoryInterface;
 import com.mygdx.game.Inventory.ItemObject;
 import com.mygdx.game.Network.PacketUnitUpdate;
 import com.mygdx.game.Network.TowerPack;
 import com.mygdx.game.Shader.FlameShader;
 import com.mygdx.game.Shader.LiquidShader;
-import com.mygdx.game.block.Block;
 import com.mygdx.game.bull.Bullet;
 import com.mygdx.game.method.CycleTimeDay;
 import com.mygdx.game.method.Keyboard;
-import com.mygdx.game.method.Method;
-import com.mygdx.game.method.RenderMethod;
 import com.mygdx.game.object_map.MapObject;
 import com.mygdx.game.Network.DebrisPacket;
 import com.mygdx.game.particle.Particle;
@@ -27,26 +19,19 @@ import com.mygdx.game.unit.Squad;
 import com.mygdx.game.unit.Unit;
 import com.mygdx.game.Network.TransportPacket;
 
-import java.awt.*;
-import java.awt.geom.AffineTransform;
-import java.awt.geom.Area;
 import java.util.ArrayList;
-import java.util.concurrent.*;
 
-import static Data.DataImage.TextureAtl;
 import static com.mygdx.game.Inventory.ItemObject.ItemList;
 
 import static com.mygdx.game.Sound.SoundRegister.SoundPack;
 import static com.mygdx.game.Weather.WeatherMainSystem.*;
-import static com.mygdx.game.block.Block.BlockID;
 import static com.mygdx.game.build.BuildRegister.PacketBuilding;
 import static com.mygdx.game.bull.BulletRegister.PacketBull;
 import static com.mygdx.game.main.Main.*;
 import static com.mygdx.game.main.ServerMain.Server;
 import static com.mygdx.game.unit.TransportRegister.*;
 import static com.mygdx.game.unit.Unit.AIScan;
-import static java.lang.StrictMath.cos;
-import static java.lang.StrictMath.sin;
+import static com.mygdx.game.unit.Unit.InitUnitAdd;
 
 public class ActionGameHost extends ActionGame{
 
@@ -158,7 +143,7 @@ public class ActionGameHost extends ActionGame{
         Render.polyBatch.flush();
 
         FlameShader.FlameShaderIteration();
-        //Batch.setShader(LightSystem.shader);
+        Batch.setShader(LightSystem.shader);
 
         for(int i = 0;i<ItemList.size();i++){
             ItemList.get(i).IterationItem();
@@ -227,18 +212,17 @@ public class ActionGameHost extends ActionGame{
         Render.polyBatch.end();
         Batch.end();
         WeatherIteration(Batch);
-        LightSystem.begin(Batch);
         if(flame_spawn_time <= 0){flame_spawn_time=flame_spawn_time_max;}
         CycleDayNight.WorkTime();
         while (ThreadIterationBullet.isAlive()||ThreadIterationUnit.isAlive()||ThreadIterationDebris.isAlive()){
 
         }
         server_packet();
+        LightSystem.begin(Batch);
 
     }
     private static float time;
     protected static void server_packet() {
-
         for (Unit unit : ClearUnitList) {
             for (Squad squad : AI.SquadList) {
                 if (squad.EnemySquad == unit) {
@@ -254,7 +238,8 @@ public class ActionGameHost extends ActionGame{
                     squad.EnemySquad = null;
                 }
             }
-            PacketUnit.remove(unit.PackUnit);
+            //PacketUnit.remove(unit.PackUnit);
+            InitUnitAdd = true;
             UnitList.remove(unit);
         }
         ClearUnitList.clear();
@@ -320,44 +305,59 @@ public class ActionGameHost extends ActionGame{
         PacketServer.sound = SoundPack;
         PacketServer.mapObject = MapObject.PacketMapObjects;
         PacketServer.TotalLight = CycleTimeDay.lightTotal;
+        if(!PacketServer.mapObject.isEmpty()){
+            PacketUnitUpdate pack = new PacketUnitUpdate();
+            pack.ConfMapObject = true;
+            pack.packServer = PacketServer;
 
-        if(PacketServer.unitConf){
+            Server.sendToAllTCP(pack);
+        }
+        if(InitUnitAdd) {
+            PacketUnit.clear();
+            for (Unit unit : UnitList) {
+                unit.PackUnit = ActionGameHost.packet_player_server(unit);
+                PacketUnit.add(unit.PackUnit);
+            }
+            InitUnitAdd = false;
+        }
+
+        if(Main.unitConf){
             PacketUnitUpdate pack = new PacketUnitUpdate();
             pack.inventory = new ArrayList<>();
             pack.equipment = new ArrayList<>();
             pack.ConfUnit = true;
-            pack.ConfInventory = true;
             for (Unit unit : UnitList){
                 pack.inventory.add(unit.inventory.inventoryStr);
                 pack.equipment.add(unit.equipment.inventoryStr);
             }
             PacketServer.player = PacketUnit;
             pack.packServer = PacketServer;
+
             Server.sendToAllTCP(pack);
-            PacketServer.unitConf = false;
-            PacketServer.InventoryConf = false;
+            Main.unitConf = false;
+
         }
-        if(PacketServer.InventoryConf){
-            PacketUnitUpdate pack = new PacketUnitUpdate();
-            pack.inventory = new ArrayList<>();
-            pack.equipment = new ArrayList<>();
-            pack.ConfInventory = true;
-            for (Unit unit : UnitList){
-                pack.inventory.add(unit.inventory.inventoryStr);
-                pack.equipment.add(unit.equipment.inventoryStr);
-            }
-            PacketServer.player = PacketUnit;
-            pack.packServer = PacketServer;
-            Server.sendToAllTCP(pack);
-            PacketServer.InventoryConf = false;
-        }
+//        if(PacketServer.InventoryConf){
+//            PacketUnitUpdate pack = new PacketUnitUpdate();
+//            pack.inventory = new ArrayList<>();
+//            pack.equipment = new ArrayList<>();
+//            pack.ConfInventory = true;
+//            for (Unit unit : UnitList){
+//                pack.inventory.add(unit.inventory.inventoryStr);
+//                pack.equipment.add(unit.equipment.inventoryStr);
+//            }
+//            PacketServer.player = PacketUnit;
+//            pack.packServer = PacketServer;
+//            Server.sendToAllTCP(pack);
+//        }
         //PacketServer.Money = new int[5];
         for(int i = 0;i<TeamGlobal.size();i++) {
             PacketServer.Money.add(TeamGlobal.get((byte) i));
         }
 
-
         Server.sendToAllUDP(PacketServer);
+
+
         SoundPack.clear();
         MapObject.PacketMapObjects.clear();
         ItemObject.ConfSentPackItem = false;

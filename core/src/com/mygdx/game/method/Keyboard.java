@@ -313,10 +313,11 @@ public class Keyboard extends InputAdapter{
             if(light != null) {
                 light.radiusZoom = light.radius * Main.Zoom;
                 light.radiusZoom2 = light.radiusZoom * 0.5f;
-                if (light.XRender + LightSystem.limitLightingRender > 0 &
-                        light.YRender + LightSystem.limitLightingRender > 0 &
-                        light.XRender - LightSystem.limitLightingRender < Main.screenWidth &
-                        light.YRender - LightSystem.limitLightingRender < Main.screenHeight
+                if (light.XRender + LightSystem.limitLightingRender > 0 &&
+                        light.YRender + LightSystem.limitLightingRender > 0 &&
+                        light.XRender - LightSystem.limitLightingRender < Main.screenWidth &&
+                        light.YRender - LightSystem.limitLightingRender < Main.screenHeight &&
+                        light.work
                 ) {
                     LightSystem.lightsRender.add(light);
 
@@ -395,7 +396,8 @@ public class Keyboard extends InputAdapter{
                 bull.size_render = (int) (bull.size * Main.Zoom);
             }
         }
-        for(Unit tr : Main.UnitList){
+        for(int i = 0;i<UnitList.size();i++){
+            Unit tr = UnitList.get(i);
             tr.corpus_width_zoom = (int)(tr.corpus_width*Main.Zoom);
             tr.corpus_height_zoom = (int)(tr.corpus_height*Main.Zoom);
             tr.width_tower_zoom = (int)(tr.tower_width *Main.Zoom);
@@ -430,7 +432,8 @@ public class Keyboard extends InputAdapter{
             }
 
         }
-        for(Unit tr : Main.DebrisList){
+        for(int i = 0;i<DebrisList.size();i++){
+            Unit tr = DebrisList.get(i);
             tr.corpus_width_zoom = (int)(tr.corpus_width*Main.Zoom);
             tr.corpus_height_zoom = (int)(tr.corpus_height*Main.Zoom);
             tr.const_x_corpus = (int)(tr.corpus_width_2*Main.Zoom);
@@ -439,7 +442,8 @@ public class Keyboard extends InputAdapter{
         }
     }
     public void ZoomConstTransport(){
-        for(Unit tr : Main.UnitList){
+        for(int i = 0;i<UnitList.size();i++){
+            Unit tr = UnitList.get(i);
             tr.corpus_width_zoom = (int)(tr.corpus_width*Main.Zoom);
             tr.corpus_height_zoom = (int)(tr.corpus_height*Main.Zoom);
             tr.width_tower_zoom = (int)(tr.tower_width *Main.Zoom);
@@ -475,7 +479,8 @@ public class Keyboard extends InputAdapter{
 
 
         }
-        for(Unit tr : Main.DebrisList){
+        for(int i = 0;i<DebrisList.size();i++){
+            Unit tr = DebrisList.get(i);
             tr.corpus_width_zoom = (int)(tr.corpus_width*Main.Zoom);
             tr.corpus_height_zoom = (int)(tr.corpus_height*Main.Zoom);
             tr.const_x_corpus = (int)(tr.corpus_width_2*Main.Zoom);

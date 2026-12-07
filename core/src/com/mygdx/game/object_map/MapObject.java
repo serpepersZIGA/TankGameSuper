@@ -20,6 +20,8 @@ import java.util.HashMap;
 import static Data.DataColor.RGBFlame;
 import static Data.DataImage.TextureAtl;
 import static com.mygdx.game.main.Main.*;
+import static com.mygdx.game.unit.TransportRegister.Jaeger;
+import static com.mygdx.game.unit.TransportRegister.Veteran;
 import static com.mygdx.game.unit.Unit.IDList;
 
 public class MapObject implements Cloneable{
@@ -77,7 +79,7 @@ public class MapObject implements Cloneable{
                 obj.lighting = true;
                 obj.light = LightSystem.addLight().set(obj.x,obj.y
                         ,new Color(RGBFlame[0],RGBFlame[1],RGBFlame[2],0.3f),
-                        4f,distance_lighting,0.2f);
+                        4f,distance_lighting,0.2f,true);
                 //light.radius = distance_lighting;
 
             }
@@ -111,7 +113,7 @@ public class MapObject implements Cloneable{
             if(lighting){
                 obj.light = LightSystem.addLight().set(obj.x,obj.y
                         ,new Color(RGBFlame[0],RGBFlame[1],RGBFlame[2],0.3f),
-                        4f,distance_lighting,0.2f);
+                        4f,distance_lighting,0.2f,true);
                 //light.radius = distance_lighting;
 
             }
@@ -165,37 +167,47 @@ public class MapObject implements Cloneable{
     }
     private static void Spawn(Block block,byte t){
         int h = rand.rand(6);
-        switch (h) {
-            case 0:{
-                IDList.get("Pz-2M").UnitAdd(block.x, block.y, true, t,
-                        RegisterControl.controllerBot, new Inventory(new Item[4][4], 1), new Inventory(new Item[2][2], 1),0);
+        R_LOCK.lock();
+        try {
+            switch (h) {
+                case 0: {
+                    IDList.get("Pz-2M").UnitAdd(block.x, block.y, true, t,
+                            RegisterControl.controllerBot, new Inventory(new Item[4][4], 1), new Inventory(new Item[2][2], 1), 0);
+                    break;
+                }
+                case 1: {
+                    IDList.get("Pz-2A").UnitAdd(block.x, block.y, true, t,
+                            RegisterControl.controllerBot, new Inventory(new Item[4][4], 1), new Inventory(new Item[2][2], 1), 0);
+                    break;
+                }
+                case 2: {
+                    IDList.get("Pz-2AC").UnitAdd(block.x, block.y, true, t,
+                            RegisterControl.controllerBot, new Inventory(new Item[4][4], 1), new Inventory(new Item[2][2], 1), 0);
+                    break;
+                }
+                case 3: {
+                    IDList.get("Gb-1M").UnitAdd(block.x, block.y, true, t,
+                            RegisterControl.controllerBot, new Inventory(new Item[4][4], 1), new Inventory(new Item[2][2], 1), 0);
+                    break;
+                }
+                case 4: {
+                    IDList.get("TrSolS1").UnitAdd(block.x, block.y, true, t,
+                            RegisterControl.controllerBotSupport, new Inventory(new Item[4][4], 1), new Inventory(new Item[2][2], 1), 0);
+                }
                 break;
-            } case 1:{
-                IDList.get("Pz-2A").UnitAdd(block.x, block.y, true, t,
-                        RegisterControl.controllerBot, new Inventory(new Item[4][4], 1), new Inventory(new Item[2][2], 1),0);
+                case 5: {
+                    IDList.get("TrRemR1").UnitAdd(block.x, block.y, true, t,
+                            RegisterControl.controllerBotSupport, new Inventory(new Item[4][4], 1), new Inventory(new Item[2][2], 1), 0);
+                }
                 break;
             }
-            case 2:{
-                IDList.get("Pz-2AC").UnitAdd(block.x, block.y, true, t,
-                        RegisterControl.controllerBot, new Inventory(new Item[4][4], 1), new Inventory(new Item[2][2], 1),0);
-                break;
-            }
-            case 3:{
-                IDList.get("Gb-1M").UnitAdd(block.x, block.y, true, t,
-                        RegisterControl.controllerBot, new Inventory(new Item[4][4], 1), new Inventory(new Item[2][2], 1),0);
-                break;
-            }
-            case 4:{
-                IDList.get("TrSolS1").UnitAdd(block.x, block.y, true, t,
-                        RegisterControl.controllerBotSupport, new Inventory(new Item[4][4], 1), new Inventory(new Item[2][2], 1),0);
-            }
-            break;
-            case 5:{
-                IDList.get("TrRemR1").UnitAdd(block.x, block.y, true, t,
-                        RegisterControl.controllerBotSupport, new Inventory(new Item[4][4], 1), new Inventory(new Item[2][2], 1),0);
-            }
-            break;
         }
+            finally {
+                // 3. ОБЯЗАТЕЛЬНО отпускаем замок в finally
+                KeyboardObj.ZoomConstTransport();
+                R_LOCK.unlock();
+            }
+
 
     }
 }

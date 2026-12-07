@@ -9,6 +9,7 @@ import com.mygdx.game.unit.moduleUnit.*;
 import java.util.ArrayList;
 
 import static Data.DataImage.TextureAtl;
+import static com.mygdx.game.main.Main.DebrisList;
 import static com.mygdx.game.main.Main.EventData;
 
 public class UnitPattern extends Unit {
@@ -68,12 +69,18 @@ public class UnitPattern extends Unit {
         data_tower();
 
     }
-    public UnitPattern(Corpus corpus,String str,float x,float y,float rotation,float speed,int Height){
+    public UnitPattern(Corpus corpus,String str,float x,float y,float rotation,float speed,int Height,
+                       float SpeedInertionX,float SpeedInertionY,int Mass){
         super(corpus,x,y,rotation,speed,Height);
         corpus.functional = new FunctionalList();
 
         corpus.functional.Add(FunctionalComponentUnitRegister.MoveDebris);
         corpus.functional.Add(FunctionalComponentUnitRegister.BuildCollision);
+
+        this.EventClear = EventData.eventDeadDebris;
+        this.SpeedMaxInertionX = SpeedInertionX;
+        this.SpeedMaxInertionY = SpeedInertionY;
+        this.Mass = Mass;
         this.Acceleration = 0.025f;
         this.TrackUnitList = new ArrayList<>();
         this.TowerUnitList = new ArrayList<>();

@@ -97,7 +97,7 @@ public class SlotBuffer {
     }
 
     public void SlotPasteClient() {
-        if(!MiddleMouse & RC.MainUnit != null) {
+        if(!MiddleMouse && RC.MainUnit != null) {
             XCol = MouseX-(inventoryMain.x);
             YCol = MouseY-(inventoryMain.y);
 
@@ -163,7 +163,7 @@ public class SlotBuffer {
     public boolean SlotPasteClient(Slot Slot,int ix,int iy,InventoryInterface inventoryMain) {
         XCol = MouseX - (Slot.x + inventoryMain.x);
         YCol = MouseY - (Slot.y + inventoryMain.y);
-        if (YCol < Slot.height & YCol > 0 & XCol < Slot.width & XCol > 0) {
+        if (YCol < Slot.height && YCol > 0 && XCol < Slot.width && XCol > 0) {
             Item item1 = item;
             Item item2 = Slot.item;
 //                     if(item2!= null){
@@ -227,7 +227,7 @@ public class SlotBuffer {
     public boolean SlotPaste(Slot Slot,int ix,int iy,InventoryInterface inventoryMain) {
         XCol = MouseX - (Slot.x + inventoryMain.x);
         YCol = MouseY - (Slot.y + inventoryMain.y);
-        if (YCol < Slot.height & YCol > 0 & XCol < Slot.width & XCol > 0) {
+        if (YCol < Slot.height && YCol > 0 && XCol < Slot.width && XCol > 0) {
             Item item1 = item;
             Item item2 = Slot.item;
 //                        if(item2!= null){

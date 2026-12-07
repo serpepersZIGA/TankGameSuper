@@ -27,6 +27,7 @@ import static com.mygdx.game.main.Main.*;
 import static com.mygdx.game.main.Main.Batch;
 import static com.mygdx.game.main.ServerMain.Server;
 import static com.mygdx.game.method.Option.SoundProcent;
+import static com.mygdx.game.unit.TransportRegister.packetUnitUpdate;
 
 public class ActionMenuClient extends ActionGame{
     private Thread ThreadIterationDebris;
@@ -240,40 +241,12 @@ public class ActionMenuClient extends ActionGame{
         Render.polyBatch.end();
         Batch.end();
         WeatherIteration(Batch);
-        LightSystem.begin(Batch);
         //PackUpdateUnit();
         while (ThreadIterationBullet.isAlive()||ThreadIterationUnit.isAlive()||ThreadIterationDebris.isAlive()){
 
         }
-        for(Bullet bullet : Bullet.BulletListClear){
-            bullet.clearClient();
-            //Bullet.BulletListClear.remove(bullet);
-        }
-        for (int i2 = 0;i2<BulletAddList.size();i2++){
-            Bullet bullet = BulletAddList.get(i2);
-            ConfBulletAdd = false;
-            for(int i = 0;i<BulletList.size();i++) {
-                //Bullet bull = BulletList.get(i);
-                if(BulletList.get(i) == null) {
-                    bullet.ind = i;
-                    Bullet.BulletListInd.add(bullet.ind);
-                    BulletList.set(i,bullet);
-                    ConfBulletAdd = true;
-                    break;
-                }
-            }
-            if(!ConfBulletAdd) {
-                bullet.ind = BulletList.size();
-                Bullet.BulletListInd.add(bullet.ind);
-                BulletList.add(bullet);
-            }
-        }
-        Bullet.BulletListClear.clear();
-        BulletAddList.clear();
-        for (Particle particle : Particle.ClearLiquidList){
-            LiquidList.remove(particle);
-        }
-        Particle.ClearLiquidList.clear();
+        ActionGameClient.client_main();
+        LightSystem.begin(Batch);
         Keyboard.LeftMouseClick = false;
 
     }

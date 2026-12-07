@@ -221,7 +221,6 @@ public class ActionMenu extends ActionGame {
         //Batch.setShader(null);
         //RainRippleShader.begin(Batch);
         WeatherIteration(Batch);
-        LightSystem.begin(Batch);
         if(GameStart) {
             GameStart = false;
             PacketServer = new PacketServer();
@@ -264,6 +263,7 @@ public class ActionMenu extends ActionGame {
         Particle.ClearLiquidList.clear();
         Keyboard.LeftMouseClick = false;
         CycleDayNight.WorkTime();
+        LightSystem.begin(Batch);
         //Batch.setShader(null);
     }
     public void SpawnPlayer(){
