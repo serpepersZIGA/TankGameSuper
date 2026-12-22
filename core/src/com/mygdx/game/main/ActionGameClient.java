@@ -17,6 +17,7 @@ import static com.mygdx.game.Inventory.ItemObject.ItemList;
 import static com.mygdx.game.Sound.SoundPlay.soundPlayClient;
 import static com.mygdx.game.Weather.WeatherMainSystem.RippleIteration;
 import static com.mygdx.game.Weather.WeatherMainSystem.WeatherIteration;
+import static com.mygdx.game.bull.Bullet.BulletCollisionSync;
 import static com.mygdx.game.main.Main.*;
 import static com.mygdx.game.main.ClientMain.Client;
 import static com.mygdx.game.method.pow2.pow2;
@@ -187,8 +188,13 @@ public class ActionGameClient extends ActionGame {
         Batch.end();
         WeatherIteration(Batch);
         //PackUpdateUnit();
-        while (ThreadIterationBullet.isAlive()||ThreadIterationUnit.isAlive()||ThreadIterationDebris.isAlive()){
-
+        try {
+            ThreadIterationBullet.join();
+            ThreadIterationUnit.join();
+            ThreadIterationDebris.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return; // или другая обработка прерывания
         }
         client_main();
         LightSystem.begin(Batch);
@@ -199,6 +205,10 @@ public class ActionGameClient extends ActionGame {
             LiquidList.remove(particle);
         }
         Particle.ClearLiquidList.clear();
+        for (Integer ind : Bullet.BulletListInd) {
+            Bullet bullet = BulletList.get(ind);
+            bullet.BuildBulletCollision();
+        }
         for(Bullet bullet : Bullet.BulletListClear){
             bullet.clearClient();
             //Bullet.BulletListClear.remove(bullet);
@@ -259,6 +269,7 @@ public class ActionGameClient extends ActionGame {
                     equipmentMain.inventory = null;
                     InventoryInterface.SlotBuffer = null;
                 }
+                BulletCollisionSync();
                 Main.ClientClearUnitConf = false;
                 ClientAddUnitList.clear();
 
@@ -274,7 +285,7 @@ public class ActionGameClient extends ActionGame {
             for (int i = 0;i< DebrisList.size();i++){
                 Unit debris = DebrisList.get(i);
                 if(debris != null) {
-                    debris.XYMapCordDebris();
+                    debris.XYMapCordDebrisClient();
                     debris.all_action_client();
 
                 }
@@ -288,7 +299,6 @@ public class ActionGameClient extends ActionGame {
             for (Integer ind : Bullet.BulletListInd) {
                 Bullet bullet = BulletList.get(ind);
                 bullet.all_action_client();
-
             }
 //            for (int i = 0; i< BulletList.size(); i++){
 //                Bullet bullet = BulletList.get(i);
@@ -306,7 +316,7 @@ public class ActionGameClient extends ActionGame {
 
                 Unit unit = UnitList.get(i);
                 if(unit != null) {
-                    unit.XYMapCord();
+                    unit.XYMapCordClient();
                     if (unit.host || unit.nConnect != IDClient) {
                         unit.all_action_client_2();}
                     else {

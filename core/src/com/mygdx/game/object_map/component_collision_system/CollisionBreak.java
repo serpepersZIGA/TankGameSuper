@@ -3,6 +3,7 @@ package com.mygdx.game.object_map.component_collision_system;
 import com.mygdx.game.main.Main;
 import com.mygdx.game.Network.PacketMapObject;
 import com.mygdx.game.method.Method;
+import com.mygdx.game.unit.ClassUnit;
 import com.mygdx.game.unit.Unit;
 
 import java.awt.*;
@@ -23,6 +24,9 @@ public class CollisionBreak extends ComponentCollisionSystem{
     @Override final
     public void collision(Unit tr, int ix, int iy) {
         if(Method.rect_collision(this.area,tr.area)){
+            if(tr.classUnit == ClassUnit.Soldat){
+                tr.MethodCollision(this.x,this.y);
+            }
             tr.speed *= 0.2f;
             tr.SpeedInertionY *= 0.2f;
             tr.SpeedInertionX *= 0.2f;

@@ -87,6 +87,7 @@ public class UnitPattern extends Unit {
         this.corpus_width_2 = corpus.corpus_width_2;
         this.corpus_height_2 = corpus.corpus_height_2;
         ID = str;
+        this.UnitListCollision = new ArrayList<>();
         corpus.CorpusLoad(this);
         data();
 

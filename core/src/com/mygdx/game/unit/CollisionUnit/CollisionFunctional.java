@@ -372,10 +372,10 @@ public abstract class CollisionFunctional{
                 -(x * mass2),x * mass1);
         float[]Y = SpeedXYCorrect(unit.SpeedInertionY,unit2.SpeedInertionY,
                 -(y * mass2),y * mass1);
-        unit.SpeedInertionX = X[0];
-        unit.SpeedInertionY = Y[0];
-        unit2.SpeedInertionX = X[1];
-        unit2.SpeedInertionY = Y[1];
+        unit.SpeedInertionX = (X[0]+unit.SpeedInertionX*-0.2f)*0.8f;
+        unit.SpeedInertionY = (Y[0]+unit.SpeedInertionY*-0.2f)*0.8f;
+        unit2.SpeedInertionX = (X[1]+unit2.SpeedInertionX*-0.2f)*0.8f;
+        unit2.SpeedInertionY = (Y[1]+unit2.SpeedInertionY*-0.2f)*0.8f;;
 //        unit2.SpeedInertionX += x * mass1;
 //        unit2.SpeedInertionY += y * mass1;
 //
@@ -422,20 +422,20 @@ public abstract class CollisionFunctional{
 //        unit2.y -= (float) (6*cos(v2));
 
         if(unit2.x< unit.x) {
-            unit2.x -= 3f;
-            unit.x += 3f;
+            unit2.x -= 2f;
+            unit.x += 2f;
         }
         else if(unit2.x> unit.x) {
-            unit2.x += 3f;
-            unit.x -= 3f;
+            unit2.x += 2f;
+            unit.x -= 2f;
         }
         if(unit2.y< unit.y) {
-            unit2.y -= 3f;
-            unit.y += 3f;
+            unit2.y -= 2f;
+            unit.y += 2f;
         }
         else if(unit2.y> unit.y) {
-            unit2.y += 3f;
-            unit.y -= 3f;
+            unit2.y += 2f;
+            unit.y -= 2f;
         }
     }
     private static float SpeedBuffer1,SpeedBuffer2,SpeedBig;

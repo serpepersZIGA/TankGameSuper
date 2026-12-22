@@ -307,8 +307,13 @@ public class ActionMenuHost extends ActionGame{
         WeatherIteration(Batch);
         if(flame_spawn_time <= 0){flame_spawn_time=flame_spawn_time_max;}
         CycleDayNight.WorkTime();
-        while (ThreadIterationBullet.isAlive()||ThreadIterationUnit.isAlive()||ThreadIterationDebris.isAlive()){
-
+        try {
+            ThreadIterationBullet.join();
+            ThreadIterationUnit.join();
+            ThreadIterationDebris.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return; // или другая обработка прерывания
         }
         ActionGameHost.server_packet();
         LightSystem.begin(Batch);

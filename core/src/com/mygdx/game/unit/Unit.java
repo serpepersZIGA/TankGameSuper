@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import static com.mygdx.game.Inventory.Item.IDListItem;
+import static com.mygdx.game.bull.Bullet.BulletCollisionSync;
 import static com.mygdx.game.main.Main.*;
 import static com.mygdx.game.method.Method.*;
 import static com.mygdx.game.method.pow2.pow2;
@@ -124,6 +125,7 @@ public abstract class Unit implements Cloneable{
     public Area area;
     public float SpeedMod = 0.08f;
     public static byte TeamPlayer = 1;
+    public ArrayList<Unit>UnitListCollision;
     public Unit(){
     }
     public Unit(float x, float y, float rotation, float speed,
@@ -203,8 +205,8 @@ public abstract class Unit implements Cloneable{
 
     }
     public void UnitDelete(){
-        Unit unit = IDList.get(this.ID);
-        DebrisList.add(new UnitPattern(unit.CorpusUnit,this.ID,x,y,rotation_corpus,speed,1,
+        //Unit unit = IDList.get(this.ID);
+        DebrisList.add(new UnitPattern(this.CorpusUnit,this.ID,x,y,rotation_corpus,speed,1,
                 SpeedMaxInertionX,SpeedMaxInertionY,Mass));
 
 
@@ -226,6 +228,7 @@ public abstract class Unit implements Cloneable{
             unitAdd.equipment = equipment;
             unitAdd.y = y;
             unitAdd.classUnit = this.classUnit;
+            unitAdd.UnitListCollision = new ArrayList<>();
             unitAdd.host = host;
             unitAdd.team = team;
             unitAdd.nConnect = nConnect;
@@ -1601,14 +1604,27 @@ public abstract class Unit implements Cloneable{
 
         //System.out.println(this.green_len);
     }
+    public void clearSoldat(){
+        if(this.hp <0){
+            for(int i1 =0;i1<12;i1++){
+                LiquidList.add(new Blood(this.x+i1, this.y));}
+            Main.unitConf = true;
+            ClearUnitList.add(this);
+            //UnitList.remove(this);
+        }
+    }
     public void transportDelete(){
         if(this.hp>0)return;
         if(this.crite_life){
 //            Main.DebrisList.add(new DebrisTransport(this.x,this.y,this.rotation_corpus,this.speed,this.RotationInert,this.SpeedInert,
 //                    this.corpus_img,this.corpus_width,this.corpus_height,this.type_unit));
             R_LOCK.lock();
-            try {UnitDelete();}
-            finally {R_LOCK.unlock();}
+            try {
+                UnitDelete();
+            }
+            finally {
+                R_LOCK.unlock();
+            }
             KeyboardObj.ZoomConstTransport();
             int money = 5+rand.rand(5);
             //PacketServer.MoneyAdd += money;
@@ -1734,98 +1750,235 @@ public abstract class Unit implements Cloneable{
         return !area1.isEmpty();
     }
     private static AffineTransform transform2;
-    private static Rectangle rect;
+    private static Rectangle rect = new Rectangle();
+    private static AffineTransform transformDebris;
+    private static Rectangle rectDebris = new Rectangle();
 
     public void XYMapCord(){
-        rect = new Rectangle((int) x, (int) y, (int) corpus_width, (int) corpus_height); // Прямоугольник 2
-
+        //rect = new Rectangle((int) this.x, (int) this.y, (int) this.corpus_width, (int) this.corpus_height); // Прямоугольник 2
+        rect.setBounds((int) this.x, (int) this.y, (int) this.corpus_width, (int) this.corpus_height);
         // Создаем аффинное преобразование для поворота
 
         transform2 = new AffineTransform();
         transform2.rotate(Math.toRadians(rotation_corpus),this.x+corpus_width_2,this.y+corpus_height_2);
 
-        // Преобразование прямоугольников с учетом поворота
+        // Преобразование прямоугольников с учетом поворотаaw
         this.area = new Area(rect);
         this.area.transform(transform2);
-        XMap = (int) (tower_x* WidthBlockDivided)-1;
-        YMap = (int) (tower_y* WidthBlockDivided)-1;
-        if(XMap<0){
-            XMap=0;
-        }
-        else if(XMap>xMap2){
-            XMap = xMap2;
-        }
-        if(YMap<0){
-            YMap=0;
-        } else if (YMap>yMap2) {
-            YMap = yMap2;
-        }
-        this.SpeedMod = BlockList2D.get(YMap).get(XMap).render_block.SpeedMod;
-        render_x_max = XMap + 3;
-        render_x_min = XMap - 3;
-        render_y_max = YMap + 3;
-        render_y_min = YMap - 3;
+        int xMaps = (int) (tower_x* WidthBlockDivided)-1;
+        int yMaps = (int) (tower_y* WidthBlockDivided)-1;
+        if(xMaps!= XMap || yMaps != YMap) {
+            this.XMap = xMaps;
+            this.YMap = yMaps;
+            BulletCollisionSync(this);
+            this.UnitListCollision.clear();
 
-        if (render_x_min < 0) {
-            render_x_min = 0;
+            for (int i = 0;i<UnitList.size();i++) {
+                Unit unit = UnitList.get(i);
+                if (this.height == unit.height && unit != this) {
+                    if (abs(this.XMap - unit.XMap) < 3 && abs(this.YMap - unit.YMap) < 3) {
+                        this.UnitListCollision.add(unit);
+                    }
+                }
+            }
+            for (int i = 0;i<DebrisList.size();i++) {
+                Unit unit = DebrisList.get(i);
+                if (this.height == unit.height) {
+                    if (abs(this.XMap - unit.XMap) < 3 && abs(this.YMap - unit.YMap) < 3) {
+                        this.UnitListCollision.add(unit);
+                    }
+                }
+            }
+
+//        XMap = xMap;
+//        YMap = yMap;
+            if (XMap < 0) {
+                XMap = 0;
+            } else if (XMap > xMap2) {
+                XMap = xMap2;
+            }
+            if (YMap < 0) {
+                YMap = 0;
+            } else if (YMap > yMap2) {
+                YMap = yMap2;
+            }
+            this.SpeedMod = BlockList2D.get(YMap).get(XMap).render_block.SpeedMod;
+            render_x_max = XMap + 3;
+            render_x_min = XMap - 3;
+            render_y_max = YMap + 3;
+            render_y_min = YMap - 3;
+
+            if (render_x_min < 0) {
+                render_x_min = 0;
+            }
+            if (render_x_max > xMap) {
+                render_x_max = xMap;
+            }
+            if (render_y_min < 0) {
+                render_y_min = 0;
+            }
+            if (render_y_max > yMap) {
+                render_y_max = yMap;
+            }
         }
-        if (render_x_max > xMap) {
-            render_x_max = xMap;
-        }
-        if (render_y_min < 0) {
-            render_y_min = 0;
-        }
-        if (render_y_max > yMap) {
-            render_y_max = yMap;
+
+    }
+    public void XYMapCordClient(){
+        rect.setBounds((int) this.x, (int) this.y, (int) this.corpus_width, (int) this.corpus_height);
+
+        transform2 = new AffineTransform();
+        transform2.rotate(Math.toRadians(rotation_corpus),this.x+corpus_width_2,this.y+corpus_height_2);
+
+        this.area = new Area(rect);
+        this.area.transform(transform2);
+
+        int xMaps = (int) (tower_x* WidthBlockDivided)-1;
+        int yMaps = (int) (tower_y* WidthBlockDivided)-1;
+        if(xMaps!= XMap || yMaps != YMap) {
+            this.XMap = xMaps;
+            this.YMap = yMaps;
+            BulletCollisionSync(this);
+            if (XMap < 0) {
+                XMap = 0;
+            } else if (XMap > xMap2) {
+                XMap = xMap2;
+            }
+            if (YMap < 0) {
+                YMap = 0;
+            } else if (YMap > yMap2) {
+                YMap = yMap2;
+            }
+            this.SpeedMod = BlockList2D.get(YMap).get(XMap).render_block.SpeedMod;
+            render_x_max = XMap + 3;
+            render_x_min = XMap - 3;
+            render_y_max = YMap + 3;
+            render_y_min = YMap - 3;
+
+            if (render_x_min < 0) {
+                render_x_min = 0;
+            }
+            if (render_x_max > xMap) {
+                render_x_max = xMap;
+            }
+            if (render_y_min < 0) {
+                render_y_min = 0;
+            }
+            if (render_y_max > yMap) {
+                render_y_max = yMap;
+            }
         }
 
     }
     public void XYMapCordDebris(){
-        rect = new Rectangle((int) this.x, (int) this.y, (int) this.corpus_width, (int) this.corpus_height);
-        AffineTransform transform2 = new AffineTransform();
-        transform2.rotate(Math.toRadians(rotation_corpus),this.x+corpus_width_2,this.y+corpus_height_2);
+        rectDebris.setBounds((int) this.x, (int) this.y, (int) this.corpus_width, (int) this.corpus_height);
+        transformDebris = new AffineTransform();
+        transformDebris.rotate(Math.toRadians(rotation_corpus),this.x+corpus_width_2,this.y+corpus_height_2);
 
         // Преобразование прямоугольников с учетом поворота
-        this.area = new Area(rect);
-        this.area.transform(transform2);
+        this.area = new Area(rectDebris);
+        this.area.transform(transformDebris);
 
-        XMap = (int) (x* WidthBlockDivided)-1;
-        YMap = (int) (y* WidthBlockDivided)-1;
-        if(XMap<0){
-            XMap=0;
-        }
-        else if(this.XMap> xMap){
-            this.XMap = xMap;
-        }
-        if(YMap<0){
-            YMap=0;
-        }
-        else if(this.YMap> yMap){
-            this.YMap = yMap;
-        }
-        render_x_max = XMap + 3;
-        render_x_min = XMap - 3;
-        render_y_max = YMap + 3;
-        render_y_min = YMap - 3;
+        int xMaps = (int) (x* WidthBlockDivided)-1;
+        int yMaps = (int) (y* WidthBlockDivided)-1;
+        if(xMaps!= XMap || yMaps != YMap) {
+            this.XMap = xMaps;
+            this.YMap = yMaps;
+            BulletCollisionSync(this);
+            this.UnitListCollision.clear();
+            for (int i = 0;i<UnitList.size();i++) {
+                Unit unit = UnitList.get(i);
+                if (this.height == unit.height) {
+                    if (abs(this.XMap - unit.XMap) < 3 && abs(this.YMap - unit.YMap) < 3) {
+                        this.UnitListCollision.add(unit);
+                    }
+                }
+            }
+            for (int i = 0;i<DebrisList.size();i++) {
+                Unit unit = DebrisList.get(i);
+                if (this.height == unit.height && unit != this) {
+                    if (abs(this.XMap - unit.XMap) < 3 && abs(this.YMap - unit.YMap) < 3) {
+                        this.UnitListCollision.add(unit);
+                    }
+                }
+            }
 
-        if (render_x_min < 0) {
-            render_x_min = 0;
+            if (XMap < 0) {
+                XMap = 0;
+            } else if (this.XMap > xMap) {
+                this.XMap = xMap;
+            }
+            if (YMap < 0) {
+                YMap = 0;
+            } else if (this.YMap > yMap) {
+                this.YMap = yMap;
+            }
+            render_x_max = XMap + 3;
+            render_x_min = XMap - 3;
+            render_y_max = YMap + 3;
+            render_y_min = YMap - 3;
+
+            if (render_x_min < 0) {
+                render_x_min = 0;
+            }
+            if (render_x_max > xMap) {
+                render_x_max = xMap;
+            }
+            if (render_y_min < 0) {
+                render_y_min = 0;
+            }
+            if (render_y_max > yMap) {
+                render_y_max = yMap;
+            }
         }
-        if (render_x_max > xMap) {
-            render_x_max = xMap;
-        }
-        if (render_y_min < 0) {
-            render_y_min = 0;
-        }
-        if (render_y_max > yMap) {
-            render_y_max = yMap;
+
+    }
+    public void XYMapCordDebrisClient(){
+        rectDebris.setBounds((int) this.x, (int) this.y, (int) this.corpus_width, (int) this.corpus_height);
+        transformDebris = new AffineTransform();
+        transformDebris.rotate(Math.toRadians(rotation_corpus),this.x+corpus_width_2,this.y+corpus_height_2);
+
+        // Преобразование прямоугольников с учетом поворота
+        this.area = new Area(rectDebris);
+        this.area.transform(transformDebris);
+        int xMaps = (int) (x* WidthBlockDivided)-1;
+        int yMaps = (int) (y* WidthBlockDivided)-1;
+        if(xMaps!= XMap || yMaps != YMap) {
+            this.XMap = xMaps;
+            this.YMap = yMaps;
+            BulletCollisionSync(this);
+            if (XMap < 0) {
+                XMap = 0;
+            } else if (this.XMap > xMap) {
+                this.XMap = xMap;
+            }
+            if (YMap < 0) {
+                YMap = 0;
+            } else if (this.YMap > yMap) {
+                this.YMap = yMap;
+            }
+            render_x_max = XMap + 3;
+            render_x_min = XMap - 3;
+            render_y_max = YMap + 3;
+            render_y_min = YMap - 3;
+
+            if (render_x_min < 0) {
+                render_x_min = 0;
+            }
+            if (render_x_max > xMap) {
+                render_x_max = xMap;
+            }
+            if (render_y_min < 0) {
+                render_y_min = 0;
+            }
+            if (render_y_max > yMap) {
+                render_y_max = yMap;
+            }
         }
 
     }
     public int render_x_max,render_x_min,render_y_max,render_y_min;
     public int XMap,YMap;
     public void build_corpus(){
-
         for (int iy = render_y_min; iy < render_y_max; iy++) {
             for (int ix = render_x_min; ix < render_x_max; ix++) {
                 if (BlockList2D.get(iy).get(ix).passability) {
@@ -1836,7 +1989,8 @@ public abstract class Unit implements Cloneable{
                                     BlockList2D.get(iy).get(ix).y_center,3, ContentSound.break_wooden);
                         }
                         PhysicCollisionBuild(this,BlockList2D.get(iy).get(ix).area);
-                        MethodCollision(BlockList2D.get(iy).get(ix).x, BlockList2D.get(iy).get(ix).y);
+                        MethodCollision(BlockList2D.get(iy).get(ix).x_center
+                                , BlockList2D.get(iy).get(ix).y_center);
                     }
                 } else {
                     BlockList2D.get(iy).get(ix).objMap.Collision.collision(this, ix, iy);
@@ -1856,7 +2010,8 @@ public abstract class Unit implements Cloneable{
 //                                    BlockList2D.get(iy).get(ix).y_center,3, ContentSound.break_wooden);
 //                        }
                         //PhysicCollisionBuild(this,BlockList2D.get(iy).get(ix).area);
-                        MethodCollision(BlockList2D.get(iy).get(ix).x, BlockList2D.get(iy).get(ix).y);
+                        MethodCollision(BlockList2D.get(iy).get(ix).x_center
+                                , BlockList2D.get(iy).get(ix).y_center);
                     }
                 } else {
                     BlockList2D.get(iy).get(ix).objMap.Collision.collision(this, ix, iy);
@@ -1908,24 +2063,24 @@ public abstract class Unit implements Cloneable{
             unit.y -= 2f;
         }
     }
-    private void MethodCollision(int x, int y){
+    public void MethodCollision(int x, int y){
         //this.SpeedInertionX = 0;
         //this.SpeedInertionY = 0;
         this.SpeedInertionX *= -0.45f;
         this.SpeedInertionY *= -0.45f;
-        if(this.x<x) {
-            this.x -= 2f;
+        if(this.tower_x<x) {
+            this.x -= 4f;
             this.speed *= -0.6f;
         }
-        else if(this.x>x) {
-            this.x += 2f;
+        else if(this.tower_x>x) {
+            this.x += 4f;
             this.speed *= -0.6f;
         }
-        if(this.y<y) {
-            this.y -= 2f;
+        if(this.tower_y<y) {
+            this.y -= 4f;
         }
-        else if(this.y>y) {
-            this.y += 2f;
+        else if(this.tower_y>y) {
+            this.y += 4f;
         }
     }
 
@@ -2091,15 +2246,6 @@ public abstract class Unit implements Cloneable{
             AngleTarget = (float) ((atan2(y - iEnemy.tower_y,x - iEnemy.tower_x)*RP)-90);
             SoldatRotateBot();
             SoldatMoveBot();
-        }
-    }
-    public void clearSoldat(){
-        if(this.hp <0){
-            for(int i1 =0;i1<12;i1++){
-                LiquidList.add(new Blood(this.x+i1, this.y));}
-            Main.unitConf = true;
-            ClearUnitList.add(this);
-            //UnitList.remove(this);
         }
     }
     public boolean rect_bull(int x1,int y1,int width,int height,int x,int y,int size,float rotation){

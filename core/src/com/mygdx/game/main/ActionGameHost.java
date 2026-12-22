@@ -214,8 +214,14 @@ public class ActionGameHost extends ActionGame{
         WeatherIteration(Batch);
         if(flame_spawn_time <= 0){flame_spawn_time=flame_spawn_time_max;}
         CycleDayNight.WorkTime();
-        while (ThreadIterationBullet.isAlive()||ThreadIterationUnit.isAlive()||ThreadIterationDebris.isAlive()){
 
+        try {
+            ThreadIterationBullet.join();
+            ThreadIterationUnit.join();
+            ThreadIterationDebris.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return; // или другая обработка прерывания
         }
         server_packet();
         LightSystem.begin(Batch);
@@ -223,6 +229,15 @@ public class ActionGameHost extends ActionGame{
     }
     private static float time;
     protected static void server_packet() {
+        for (Integer ind : Bullet.BulletListInd) {
+            Bullet bullet = BulletList.get(ind);
+            bullet.BuildBulletCollision();
+        }
+        for(Bullet bullet : Bullet.BulletListClear){
+            bullet.clear();
+            //Bullet.BulletListClear.remove(bullet);
+        }
+        Bullet.BulletListClear.clear();
         for (Unit unit : ClearUnitList) {
             for (Squad squad : AI.SquadList) {
                 if (squad.EnemySquad == unit) {
@@ -238,7 +253,35 @@ public class ActionGameHost extends ActionGame{
                     squad.EnemySquad = null;
                 }
             }
+            for (Integer iB : Bullet.BulletListInd){
+                Bullet bullet = BulletList.get(iB);
+                for (int i2 = 0;i2<bullet.UnitListCollision.size();i2++){
+                    if(bullet.UnitListCollision.get(i2) == unit){
+                        bullet.UnitListCollision.remove(i2);
+                        break;
+                        //i2-=1;
+                    }
+                }
+            }
             //PacketUnit.remove(unit.PackUnit);
+            for (int i = 0;i<UnitList.size();i++){
+                Unit unit2 = UnitList.get(i);
+                for (int i2 = 0;i2<unit2.UnitListCollision.size();i2++){
+                    if(unit2.UnitListCollision.get(i2) == unit){
+                        unit2.UnitListCollision.remove(i2);
+                        break;
+                    }
+                }
+            }
+            for (int i = 0;i<DebrisList.size();i++){
+                Unit unit2 = DebrisList.get(i);
+                for (int i2 = 0;i2<unit2.UnitListCollision.size();i2++){
+                    if(unit2.UnitListCollision.get(i2) == unit){
+                        unit2.UnitListCollision.remove(i2);
+                        break;
+                    }
+                }
+            }
             InitUnitAdd = true;
             UnitList.remove(unit);
         }
@@ -248,11 +291,6 @@ public class ActionGameHost extends ActionGame{
         }
         Particle.ClearLiquidList.clear();
 
-        for(Bullet bullet : Bullet.BulletListClear){
-            bullet.clear();
-            //Bullet.BulletListClear.remove(bullet);
-        }
-        Bullet.BulletListClear.clear();
         i = 0;
         boolean conf;
         for (Bullet bullet : BulletAddList){
@@ -275,6 +313,33 @@ public class ActionGameHost extends ActionGame{
         }
         BulletAddList.clear();
         for (Unit unit : ClearDebrisList) {
+            for (int i = 0;i<UnitList.size();i++){
+                Unit unit2 = UnitList.get(i);
+                for (int i2 = 0;i2<unit2.UnitListCollision.size();i2++){
+                    if(unit2.UnitListCollision.get(i2) == unit){
+                        unit2.UnitListCollision.remove(i2);
+                        break;
+                    }
+                }
+            }
+            for (Integer iB : Bullet.BulletListInd){
+                Bullet bullet = BulletList.get(iB);
+                for (int i2 = 0;i2<bullet.UnitListCollision.size();i2++){
+                    if(bullet.UnitListCollision.get(i2) == unit){
+                        bullet.UnitListCollision.remove(i2);
+                        break;
+                    }
+                }
+            }
+            for (int i = 0;i<DebrisList.size();i++){
+                Unit unit2 = DebrisList.get(i);
+                for (int i2 = 0;i2<unit2.UnitListCollision.size();i2++){
+                    if(unit2.UnitListCollision.get(i2) == unit){
+                        unit2.UnitListCollision.remove(i2);
+                        break;
+                    }
+                }
+            }
             DebrisList.remove(unit);
         }
         ClearDebrisList.clear();

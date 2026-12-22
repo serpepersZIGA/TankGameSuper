@@ -242,8 +242,13 @@ public class ActionMenuClient extends ActionGame{
         Batch.end();
         WeatherIteration(Batch);
         //PackUpdateUnit();
-        while (ThreadIterationBullet.isAlive()||ThreadIterationUnit.isAlive()||ThreadIterationDebris.isAlive()){
-
+        try {
+            ThreadIterationBullet.join();
+            ThreadIterationUnit.join();
+            ThreadIterationDebris.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return; // или другая обработка прерывания
         }
         ActionGameClient.client_main();
         LightSystem.begin(Batch);

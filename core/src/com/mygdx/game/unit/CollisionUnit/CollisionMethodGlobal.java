@@ -32,92 +32,82 @@ public class CollisionMethodGlobal {
     public void CollisionIterationGlobal(){
         for(int i = 0;i<Main.UnitList.size();i++){
             Unit unit = Main.UnitList.get(i);
-            for (Unit unit2 : UnitsBuffer){
+            for (Unit unit2 : unit.UnitListCollision){
                 CollisionMethod(unit2,unit);
             }
-            UnitsBuffer.add(unit);
+//            UnitsBuffer.add(unit);
 
         }
-        UnitsBuffer.clear();
+//        UnitsBuffer.clear();
 
     }
     public void DebrisCollisionIterationGlobal(){
         for(int i = 0;i<Main.DebrisList.size();i++){
             Unit unit = Main.DebrisList.get(i);
-            for (Unit unit2 : DebrisBuffer){
+            for (Unit unit2 : unit.UnitListCollision){
                 CollisionMethod(unit,unit2);
             }
-            DebrisBuffer.add(unit);
+            //DebrisBuffer.add(unit);
 
         }
-        DebrisBuffer.clear();
+        //DebrisBuffer.clear();
 
     }
     public void CollisionMethod(Unit unit1,Unit unit2){
-
-        if(unit1.height == unit2.height) {
-            if (abs(unit1.XMap-unit2.XMap)<3 & abs(unit1.YMap-unit2.YMap)<3) {
-                if (Method.rect_collision(unit1.area,unit2.area)) {
-                    SoundPlay.soundPlay(unit1.x_rend, unit1.y_rend, (int) unit1.x, (int) unit1.y, 7, Main.ContentSound.hit);
-                    if (unit1.classUnit != ClassUnit.Soldat & unit2.classUnit != ClassUnit.Soldat) {
-                        if(unit1.team == unit2.team) {
-                            if(unit1.control == RegisterControl.controllerBotSupport){
-                                if (!unit1.bypassConf) {
-                                    unit1.bypassConf = true;
-                                    unit1.timeBypass = 1.5f;
-                                }
-
-                            }
-                            else if((unit2.control == RegisterControl.controllerBotSupport)){
-                                if (!unit2.bypassConf) {
-                                    unit2.bypassConf = true;
-                                    unit2.timeBypass = 1.5f;
-                                }
-                            }
-                            else if ((unit1.control == RegisterControl.controllerBot)) {
-                                if (!unit1.bypassConf) {
-                                    unit1.bypassConf = true;
-                                    unit1.timeBypass = 1.5f;
-                                }
-
-                            } else if ((unit2.control == RegisterControl.controllerBot)) {
-                                if (!unit2.bypassConf) {
-                                    unit2.bypassConf = true;
-                                    unit2.timeBypass = 1.5f;
-                                }
-                            }
-                        }
-                        CollisionFunctional.PhysicCollision(unit1, unit2);
-                        CollisionFunctional.PhysicCollision(unit2, unit1);
-                        //CollisionFunctional.physicCollision(unit1, unit2);
-                        CollisionFunctional.MethodCollisionTransport(unit1, unit2);
-
-                    } else if (unit1.classUnit == ClassUnit.Soldat & unit2.classUnit == ClassUnit.Soldat) {
-                        CollisionFunctional.MethodCollisionSoldatSoldat(unit1, unit2);
-                    } else if (unit1.classUnit == ClassUnit.Soldat) {
-
-                        if (unit1.team == unit2.team) {
-                            CollisionFunctional.MethodCollisionTransportSoldatAlly(unit2, unit1);
-                        } else {
-                            unit1.hp = -1;
-                            CollisionFunctional.MethodCollisionTransportSoldatAlly(unit2, unit1);
-                        }
-
-
-                    } else {
-                        if (unit1.team == unit2.team) {
-                            CollisionFunctional.MethodCollisionTransportSoldatAlly(unit1, unit2);
-                        } else {
-                            unit2.hp = -1;
-                            //unit1.SpeedInertionX *=0.95f;
-                            //unit1.SpeedInertionY *=0.95f;
-                            CollisionFunctional.MethodCollisionTransportSoldatAlly(unit1, unit2);
+        if (Method.rect_collision(unit1.area,unit2.area)) {
+            SoundPlay.soundPlay(unit1.x_rend, unit1.y_rend, (int) unit1.x, (int) unit1.y, 7, Main.ContentSound.hit);
+            if (unit1.classUnit != ClassUnit.Soldat & unit2.classUnit != ClassUnit.Soldat) {
+                if(unit1.team == unit2.team) {
+                    if(unit1.control == RegisterControl.controllerBotSupport){
+                        if (!unit1.bypassConf) {
+                            unit1.bypassConf = true;
+                            unit1.timeBypass = 1.5f;
                         }
                     }
-                    //unit1.area.reset();
+                    else if((unit2.control == RegisterControl.controllerBotSupport)){
+                        if (!unit2.bypassConf) {
+                            unit2.bypassConf = true;
+                            unit2.timeBypass = 1.5f;
+                        }
+                    }
+                    else if ((unit1.control == RegisterControl.controllerBot)) {
+                        if (!unit1.bypassConf) {
+                            unit1.bypassConf = true;
+                            unit1.timeBypass = 1.5f;
+                        }
+                    } else if ((unit2.control == RegisterControl.controllerBot)) {
+                        if (!unit2.bypassConf) {
+                            unit2.bypassConf = true;
+                            unit2.timeBypass = 1.5f;
+                        }
+                    }
+                }
+                CollisionFunctional.PhysicCollision(unit1, unit2);
+                CollisionFunctional.PhysicCollision(unit2, unit1);
+                //CollisionFunctional.physicCollision(unit1, unit2);
+                CollisionFunctional.MethodCollisionTransport(unit1, unit2);
+            } else if (unit1.classUnit == ClassUnit.Soldat & unit2.classUnit == ClassUnit.Soldat) {
+                CollisionFunctional.MethodCollisionSoldatSoldat(unit1, unit2);
+            } else if (unit1.classUnit == ClassUnit.Soldat) {
+                if (unit1.team == unit2.team || (unit1.team == 0|| unit2.team == 0)) {
+                    CollisionFunctional.MethodCollisionTransportSoldatAlly(unit2, unit1);
+                } else {
+                    unit1.hp = -1;
+                    CollisionFunctional.MethodCollisionTransportSoldatAlly(unit2, unit1);
+                }
+            } else {
+                if (unit1.team == unit2.team || (unit1.team == 0|| unit2.team == 0)) {
+                    CollisionFunctional.MethodCollisionTransportSoldatAlly(unit1, unit2);
+                } else {
+                    unit2.hp = -1;
+                    //unit1.SpeedInertionX *=0.95f;
+                    //unit1.SpeedInertionY *=0.95f;
+                    CollisionFunctional.MethodCollisionTransportSoldatAlly(unit1, unit2);
                 }
             }
+            //unit1.area.reset();
         }
+
 
     }
 

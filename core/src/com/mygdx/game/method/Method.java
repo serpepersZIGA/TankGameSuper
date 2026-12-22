@@ -98,7 +98,8 @@ public class Method {
         Unit ind = null;
         radius = 0;
 
-        for (Unit unit : UnitList) {
+        for (int i = 0;i< UnitList.size();i++) {
+            Unit unit = UnitList.get(i);
             if(unit.team == objBot.team & unit != objBot) {
                 gh = (float) sqrt(pow2.pow2(objBot.x - unit.x) + pow2.pow2(objBot.y - unit.y));
                 //float rad = (float) sqrt(pow2((x - Target.x)) + pow2(y - Target.y));
