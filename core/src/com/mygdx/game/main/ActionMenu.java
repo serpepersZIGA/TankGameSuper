@@ -229,6 +229,9 @@ public class ActionMenu extends ActionGame {
                 try {
                     serverMain = new ServerMain();
                     serverMain.create();
+
+                    ActionGameH.startWorkers();
+
                     ActionGameMain = ActionGameH;
                     ActionGameTotal = ActionGameH;
                     Block.passability_detected();
@@ -246,6 +249,9 @@ public class ActionMenu extends ActionGame {
                     inventoryMain = new InventoryInterface(new Inventory(new Item[4][4],1));
                     Main_client = new ClientMain();
                     Main_client.create();
+
+                    ActionGameCl.startWorkers();
+
                     ActionGameMain = ActionGameCl;
                     ActionGameTotal = ActionGameCl;
                     ActionGameClient.ActionGameClientIteration();

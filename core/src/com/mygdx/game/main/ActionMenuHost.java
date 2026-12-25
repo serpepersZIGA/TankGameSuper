@@ -20,6 +20,7 @@ import com.mygdx.game.unit.Squad;
 import com.mygdx.game.unit.Unit;
 
 import java.util.ArrayList;
+import java.util.concurrent.BrokenBarrierException;
 
 import static com.mygdx.game.Inventory.ItemObject.ItemList;
 import static com.mygdx.game.Sound.SoundRegister.SoundPack;
@@ -38,9 +39,6 @@ import static com.mygdx.game.unit.TransportRegister.*;
 import static com.mygdx.game.unit.Unit.AIScan;
 
 public class ActionMenuHost extends ActionGame{
-    protected Thread ThreadIterationDebris;
-    protected Thread ThreadIterationBullet;
-    protected Thread ThreadIterationUnit;
     private int e = 0;
     private float TimeGlobals = 0f;
 
@@ -49,12 +47,12 @@ public class ActionMenuHost extends ActionGame{
     private int i;
     @Override final
     public void action() {
-        if(Unit.ai_sost != 0){
-            Unit.ai_sost-=1;
+        if(Unit.ai_sost > 0){
+            Unit.ai_sost-=TimeGlobal;
             Unit.AIScan = false;}
         else {
             Squad.SquadCreate();
-            Unit.ai_sost=700;
+            Unit.ai_sost=5;
 //            for (ArrayList<Block> i2:Main.BlockList2D){
 //                for (Block i3:i2){
 //                    i3.render_block = BlockID.get(1);
@@ -64,13 +62,6 @@ public class ActionMenuHost extends ActionGame{
         }
 
         //Unit.yu = 0;
-        ThreadIterationDebris = new Thread(new ActionGameHost.IterationDebris());
-        ThreadIterationBullet = new Thread(new ActionGameHost.IterationBullet());
-        ThreadIterationUnit = new Thread(new ActionGameHost.IterationUnit());
-
-        ThreadIterationDebris.start();
-        ThreadIterationBullet.start();
-        ThreadIterationUnit.start();
         //executor = Executors.newFixedThreadPool(1);
         //ThreadAllAddHost();
         //Future<ArrayList<Bullet>>BulletFutureIteration = executor.submit(BulletThreadIteration);
@@ -308,12 +299,13 @@ public class ActionMenuHost extends ActionGame{
         if(flame_spawn_time <= 0){flame_spawn_time=flame_spawn_time_max;}
         CycleDayNight.WorkTime();
         try {
-            ThreadIterationBullet.join();
-            ThreadIterationUnit.join();
-            ThreadIterationDebris.join();
+            ActionGameHost.frameStart.await(); // запустить три обновления
+            ActionGameHost.frameDone.await();  // дождаться их завершения
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return; // или другая обработка прерывания
+            return;
+        } catch (BrokenBarrierException e) {
+            return;
         }
         ActionGameHost.server_packet();
         LightSystem.begin(Batch);

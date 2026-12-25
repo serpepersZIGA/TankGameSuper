@@ -31,7 +31,9 @@ public class ServerMain extends Listener {
     public void create(){
         System.out.println("Создаем сервер");
         //Создаем сервер
-        Server = new Server(200000000,200000000);
+        int writeBufferSize = 1024 * 1024;
+        int objectBufferSize = 256 * 1024;
+        Server = new Server(writeBufferSize,objectBufferSize);
 
         //Регистрируем пакет класс
         Server.getKryo().register(ItemPacket.class);

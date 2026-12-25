@@ -20,6 +20,8 @@ import com.mygdx.game.unit.Unit;
 import com.mygdx.game.Network.TransportPacket;
 
 import java.util.ArrayList;
+import java.util.concurrent.BrokenBarrierException;
+import java.util.concurrent.CyclicBarrier;
 
 import static com.mygdx.game.Inventory.ItemObject.ItemList;
 
@@ -35,21 +37,18 @@ import static com.mygdx.game.unit.Unit.InitUnitAdd;
 
 public class ActionGameHost extends ActionGame{
 
-    protected Thread ThreadIterationDebris;
-    protected Thread ThreadIterationBullet;
-    protected Thread ThreadIterationUnit;
 
     //private static IterationBullet IterationBullet = new IterationBullet();
 
     protected static int i;
     @Override final
     public void action() {
-        if(Unit.ai_sost != 0){
-            Unit.ai_sost-=1;
+        if(Unit.ai_sost > 0){
+            Unit.ai_sost-=Main.TimeGlobal;
             Unit.AIScan = false;}
         else {
             Squad.SquadCreate();
-            Unit.ai_sost=700;
+            Unit.ai_sost=5;
 //            for (ArrayList<Block> i2:Main.BlockList2D){
 //                for (Block i3:i2){
 //                    i3.render_block = BlockID.get(1);
@@ -59,13 +58,10 @@ public class ActionGameHost extends ActionGame{
         }
 
         //Unit.yu = 0;
-        ThreadIterationDebris = new Thread(new IterationDebris());
-        ThreadIterationBullet = new Thread(new IterationBullet());
-        ThreadIterationUnit = new Thread(new IterationUnit());
+//        ThreadIterationDebris = new Thread(new IterationDebris());
+//        ThreadIterationBullet = new Thread(new IterationBullet());
+//        ThreadIterationUnit = new Thread(new IterationUnit());
 
-        ThreadIterationDebris.start();
-        ThreadIterationBullet.start();
-        ThreadIterationUnit.start();
         //executor = Executors.newFixedThreadPool(1);
         //ThreadAllAddHost();
         //Future<ArrayList<Bullet>>BulletFutureIteration = executor.submit(BulletThreadIteration);
@@ -214,14 +210,14 @@ public class ActionGameHost extends ActionGame{
         WeatherIteration(Batch);
         if(flame_spawn_time <= 0){flame_spawn_time=flame_spawn_time_max;}
         CycleDayNight.WorkTime();
-
         try {
-            ThreadIterationBullet.join();
-            ThreadIterationUnit.join();
-            ThreadIterationDebris.join();
+            frameStart.await(); // запустить три обновления
+            frameDone.await();  // дождаться их завершения
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return; // или другая обработка прерывания
+            return;
+        } catch (BrokenBarrierException e) {
+            return;
         }
         server_packet();
         LightSystem.begin(Batch);
@@ -234,6 +230,7 @@ public class ActionGameHost extends ActionGame{
             bullet.BuildBulletCollision();
         }
         for(Bullet bullet : Bullet.BulletListClear){
+            bullet.BulletCollisionUnit();
             bullet.clear();
             //Bullet.BulletListClear.remove(bullet);
         }
@@ -432,6 +429,31 @@ public class ActionGameHost extends ActionGame{
         PacketBull.clear();
         PacketBuilding.clear();
     }
+    public static final CyclicBarrier frameStart = new CyclicBarrier(3);
+    public static final CyclicBarrier frameDone  = new CyclicBarrier(3);
+    public volatile boolean running = true;
+    public void startWorkers() {
+        new Thread(() -> worker(new IterationBullet()), "bullets").start();
+        new Thread(() -> worker(new IterationUnit()), "units").start();
+        //new Thread(() -> worker(new IterationDebris()), "debris").start();
+    }
+
+    private void worker(Runnable update) {
+        while (running) {
+            try {
+                frameStart.await(); // ждать начала кадра
+                if (!running) return;
+
+                update.run();       // один проход обновления
+                frameDone.await();  // сообщить, что обновление завершено
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            } catch (BrokenBarrierException e) {
+                return;
+            }
+        }
+    }
     public static TransportPacket packet_player_server(Unit unit){
         TransportPacket pack = new TransportPacket();
         pack.name = unit.TypeUnit;
@@ -527,27 +549,20 @@ public class ActionGameHost extends ActionGame{
         pack.y = unit.y;
         pack.rotation = unit.rotation_corpus;
     }
-    protected static class IterationDebris implements Runnable{
-        public void run(){
-            for (int i = 0; i < DebrisList.size(); i++) {
-                Unit debris = DebrisList.get(i);
-                    //synchronized (debris) {
-                    debris.XYMapCordDebris();
-                    packet_debris_server(debris, i);
-                    debris.all_action();
-                    debris.corpus_corpus(Main.UnitList);
-                    //}
-            }
-            Collision.DebrisCollisionIterationGlobal();
-        }
-    }
+//    protected static class IterationDebris implements Runnable{
+//        public void run() {
+//
+//        }
+//    }
     protected static class IterationBullet implements Runnable {
         public void run() {
+
             for (Integer ind : Bullet.BulletListInd) {
                 Bullet bullet = BulletList.get(ind);
                 bullet.all_action();
 
             }
+
 //            for (int i = 0; i < BulletList.size(); i++) {
 //                Bullet bullet = BulletList.get(i);
 //                    //synchronized (bullet) {
@@ -568,7 +583,7 @@ public class ActionGameHost extends ActionGame{
                 Unit unit = UnitList.get(i);
                 unit.XYMapCord();
                 ActionGameHost.PacketUnitUpdate(unit);
-                PacketUnit.set(i,unit.PackUnit);
+                PacketUnit.set(i, unit.PackUnit);
                 if (unit.host || unit.control == RegisterControl.controllerBot
                         || unit.control == RegisterControl.controllerBotSupport
                         || unit.control == RegisterControl.controllerSoldatTransport
@@ -585,6 +600,18 @@ public class ActionGameHost extends ActionGame{
                 AI.SquadDeleteList.subList(0, AI.SquadDeleteList.size()).clear();
             }
             Collision.CollisionIterationGlobal();
+
+            for (int i = 0; i < DebrisList.size(); i++) {
+                Unit debris = DebrisList.get(i);
+                //synchronized (debris) {
+                debris.XYMapCordDebris();
+                packet_debris_server(debris, i);
+                debris.all_action();
+                debris.corpus_corpus(Main.UnitList);
+                //}
+            }
+            Collision.DebrisCollisionIterationGlobal();
+
         }
     }
 }

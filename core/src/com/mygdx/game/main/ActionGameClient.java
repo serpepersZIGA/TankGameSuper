@@ -13,6 +13,9 @@ import com.mygdx.game.particle.Particle;
 import com.mygdx.game.unit.SpawnPlayer.SpawnPlayerPack;
 import com.mygdx.game.unit.Unit;
 
+import java.util.concurrent.BrokenBarrierException;
+import java.util.concurrent.CyclicBarrier;
+
 import static com.mygdx.game.Inventory.ItemObject.ItemList;
 import static com.mygdx.game.Sound.SoundPlay.soundPlayClient;
 import static com.mygdx.game.Weather.WeatherMainSystem.RippleIteration;
@@ -25,9 +28,6 @@ import static com.mygdx.game.method.pow2.pow2;
 
 public class ActionGameClient extends ActionGame {
 
-    private Thread ThreadIterationDebris;
-    private Thread ThreadIterationBullet;
-    private Thread ThreadIterationUnit;
 
     public static void ActionGameClientIteration(){
         SpawnPlayerPack pack = new SpawnPlayerPack();
@@ -40,12 +40,7 @@ public class ActionGameClient extends ActionGame {
     private static int timer = 0;
     @Override final
     public void action() {
-        ThreadIterationBullet = new Thread(new IterationBullet());
-        ThreadIterationDebris = new Thread(new IterationDebris());
-        ThreadIterationUnit = new Thread(new IterationUnit());
-        ThreadIterationBullet.start();
-        ThreadIterationDebris.start();
-        ThreadIterationUnit.start();
+
 
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         RC.method();
@@ -189,12 +184,13 @@ public class ActionGameClient extends ActionGame {
         WeatherIteration(Batch);
         //PackUpdateUnit();
         try {
-            ThreadIterationBullet.join();
-            ThreadIterationUnit.join();
-            ThreadIterationDebris.join();
+            frameStart.await(); // запустить три обновления
+            frameDone.await();  // дождаться их завершения
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return; // или другая обработка прерывания
+            return;
+        } catch (BrokenBarrierException e) {
+            return;
         }
         client_main();
         LightSystem.begin(Batch);
@@ -278,22 +274,46 @@ public class ActionGameClient extends ActionGame {
         finally {
             R_LOCK.unlock();
         }
-
     }
-    protected static class IterationDebris implements Runnable{
-        public void run() {
-            for (int i = 0;i< DebrisList.size();i++){
-                Unit debris = DebrisList.get(i);
-                if(debris != null) {
-                    debris.XYMapCordDebrisClient();
-                    debris.all_action_client();
+    public static final CyclicBarrier frameStart = new CyclicBarrier(3);
+    public static final CyclicBarrier frameDone  = new CyclicBarrier(3);
+    public volatile boolean running = true;
 
-                }
-                //Main_client.debris_data(debris);
+    public void startWorkers() {
+        new Thread(() -> worker(new IterationBullet()), "bullets").start();
+        new Thread(() -> worker(new IterationUnit()), "units").start();
+        //new Thread(() -> worker(new IterationDebris()), "debris").start();
+    }
+
+    private void worker(Runnable update) {
+        while (running) {
+            try {
+                frameStart.await(); // ждать начала кадра
+                if (!running) return;
+
+                update.run();       // один проход обновления
+                frameDone.await();  // сообщить, что обновление завершено
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            } catch (BrokenBarrierException e) {
+                return;
             }
-            // результат
         }
     }
+//    protected static class IterationDebris implements Runnable{
+//        public void run() {
+//            for (int i = 0;i< DebrisList.size();i++){
+//                Unit debris = DebrisList.get(i);
+//                if(debris != null) {
+//                    debris.XYMapCordDebrisClient();
+//                    debris.all_action_client();
+//
+//                }
+//            }
+//            // результат
+//        }
+//    }
     protected static class IterationBullet implements Runnable{
         public void run(){
             for (Integer ind : Bullet.BulletListInd) {
@@ -322,6 +342,14 @@ public class ActionGameClient extends ActionGame {
                     else {
                         unit.all_action_client_1();
                     }
+                }
+            }
+            for (int i = 0;i< DebrisList.size();i++){
+                Unit debris = DebrisList.get(i);
+                if(debris != null) {
+                    debris.XYMapCordDebrisClient();
+                    debris.all_action_client();
+
                 }
             }
 

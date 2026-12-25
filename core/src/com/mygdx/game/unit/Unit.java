@@ -102,7 +102,7 @@ public abstract class Unit implements Cloneable{
             ,green_len_Zoom,green_len_reload_Zoom;
     public float rotation_fire;
     public int corpus_width_zoom, corpus_height_zoom,width_tower_zoom,height_tower_zoom,AmountFragment;
-    public static int ai_sost = 200;
+    public static float ai_sost = 5;
     public float SpeedMaxInertion,SpeedInertionX,SpeedInertionY,SpeedMaxInertionX,SpeedMaxInertionY,
             speedX,speedY,speedTrack;
     public EventGame EventClear = EventData.eventDeadTransport;

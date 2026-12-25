@@ -50,7 +50,9 @@ public class ClientMain extends Listener {
 
     public void create() {
         System.out.println("Подключаемся к серверу");
-        Client = new Client(200000000, 200000000);
+        int writeBufferSize = 1024 * 1024;
+        int objectBufferSize = 256 * 1024;
+        Client = new Client(writeBufferSize, objectBufferSize);
 
 
         //Регистрируем пакет

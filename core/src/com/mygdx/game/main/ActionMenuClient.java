@@ -12,6 +12,7 @@ import com.mygdx.game.particle.Particle;
 import com.mygdx.game.unit.SpawnPlayer.SpawnPlayerPack;
 import com.mygdx.game.unit.Unit;
 
+import java.util.concurrent.BrokenBarrierException;
 import java.util.concurrent.ExecutionException;
 
 import static com.mygdx.game.Inventory.ItemObject.ItemList;
@@ -30,10 +31,6 @@ import static com.mygdx.game.method.Option.SoundProcent;
 import static com.mygdx.game.unit.TransportRegister.packetUnitUpdate;
 
 public class ActionMenuClient extends ActionGame{
-    private Thread ThreadIterationDebris;
-    private Thread ThreadIterationBullet;
-    private Thread ThreadIterationUnit;
-
     public static void ActionGameClientIteration(){
         SpawnPlayerPack pack = new SpawnPlayerPack();
         //inventoryMain = new InventoryInterface(new Inventory(new Item[4][4]),200,200,500,400);
@@ -45,12 +42,6 @@ public class ActionMenuClient extends ActionGame{
     private static int timer = 0;
     @Override final
     public void action() {
-        ThreadIterationBullet = new Thread(new ActionGameClient.IterationBullet());
-        ThreadIterationDebris = new Thread(new ActionGameClient.IterationDebris());
-        ThreadIterationUnit = new Thread(new ActionGameClient.IterationUnit());
-        ThreadIterationBullet.start();
-        ThreadIterationDebris.start();
-        ThreadIterationUnit.start();
 
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         RC.method();
@@ -243,12 +234,13 @@ public class ActionMenuClient extends ActionGame{
         WeatherIteration(Batch);
         //PackUpdateUnit();
         try {
-            ThreadIterationBullet.join();
-            ThreadIterationUnit.join();
-            ThreadIterationDebris.join();
+            ActionGameClient.frameStart.await(); // запустить три обновления
+            ActionGameClient.frameDone.await();  // дождаться их завершения
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return; // или другая обработка прерывания
+            return;
+        } catch (BrokenBarrierException e) {
+            return;
         }
         ActionGameClient.client_main();
         LightSystem.begin(Batch);

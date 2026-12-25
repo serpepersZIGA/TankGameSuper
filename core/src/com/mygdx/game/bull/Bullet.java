@@ -12,7 +12,6 @@ import Content.Particle.Acid;
 import Content.Particle.FlameSpawn;
 import Content.Particle.Bang;
 import com.mygdx.game.FunctionalComponent.FunctionalList;
-import com.mygdx.game.unit.ClassUnit;
 import com.mygdx.game.unit.Unit;
 
 import java.awt.geom.AffineTransform;
@@ -21,10 +20,8 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Rectangle2D;
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.LinkedList;
 
 import static com.mygdx.game.Shader.LightingMainSystem.LightingRender;
-import static com.mygdx.game.Shader.LightingMainSystem.LightingRender2;
 import static com.mygdx.game.bull.BulletRegister.*;
 import static com.mygdx.game.main.Main.*;
 import static com.mygdx.game.method.pow2.pow2;
@@ -42,6 +39,7 @@ public abstract class Bullet implements Serializable,Cloneable {
     public boolean BangSpawn;
     public boolean FlameSpawn,clear_sost;
     public byte type_team,height;
+    public Unit unitB;
     public Ellipse2D eclipse;
     public static ArrayList<Bullet>BulletListClear = new ArrayList<>();
     public static ArrayList<Integer> BulletListInd = new ArrayList<>();
@@ -307,6 +305,7 @@ public abstract class Bullet implements Serializable,Cloneable {
             BulletListClear.add(this);
         }
     }
+
     public final void clear(){
         //if(this.clear_sost){
         if(BangSpawn) {
@@ -521,65 +520,73 @@ public abstract class Bullet implements Serializable,Cloneable {
 //            }
 //        }
 //    }
-protected final void CorpusBullet(){
-    for(int i = 0;i< this.UnitListCollision.size();i++) {
-        Unit unit = this.UnitListCollision.get(i);
-
-        if (rect_bull(unit.area,this.eclipse)) {
-            if(0 == unit.team){
-                armor_damage(unit,unit.armorFront);
-                return;
-            }
-            //int x1 = (int) (unit.x);
-            unit.TeamKill = type_team;
-            int y1 = (int) (unit.y+unit.corpus_height_2);
-            int Height = (int) (unit.corpus_height*0.4f);
-            int Height2 = (int) (unit.corpus_height*0.2f);
-            float Height3 =  unit.corpus_height_2*0.2f;
-            float[]xy1 = Method.tower_xy_2(unit.x, y1-Height3,
-                     -Height,0,-unit.rotation_corpus);
-//                 float[]xy2 = Method.tower_xy_2(unit.x,y1-unit.corpus_height_2*0.6f,
-//                         0.0f,0,-unit.rotation_corpus);
-            float[]xy3 = Method.tower_xy_2(unit.x,y1-Height3,
-                     Height,0,-unit.rotation_corpus);
-
-            if (rect_bull((int) xy1[0] ,(int) xy1[1], (int) unit.corpus_width,Height2, -unit.rotation_corpus,this.eclipse)) {
-                 armor_damage(unit,unit.armorBack);
-                 //System.out.println("1");
-            }
-            else if (rect_bull((int) xy3[0],
-                     (int) xy3[1]
-                     , (int) unit.corpus_width,
-                     Height2, -unit.rotation_corpus,this.eclipse)) {
-                 armor_damage(unit,unit.armorFront);
-                 //System.out.println("3");
-            }
-//                 else if (rect_bull((int) xy2[0],
-//                         (int) xy2[1]
-//                 , (int) unit.corpus_width,
-//                         (int) ((int) unit.corpus_height*0.6), (int) this.x, (int) this.y, this.size, -unit.rotation_corpus)) {
-//                     armor_damage(unit,unit.armorCenter);
-//                     System.out.println("2");
-//                 }
-            else{
-                 //System.out.println("4");
-                armor_damage(unit,unit.armorCenter);
-            }
-            unit.IndicatorHpInit();
+    public void BulletCollisionUnit(){
+        if(unitB == null)return;
+        if(0 == unitB.team){
+            armor_damage(unitB, unitB.armorFront);
             return;
-         }
+        }
+        //int x1 = (int) (unit.x);
+        unitB.TeamKill = type_team;
+        int y1 = (int) (unitB.y+ unitB.corpus_height_2);
+        int Height = (int) (unitB.corpus_height*0.4f);
+        int Height2 = (int) (unitB.corpus_height*0.2f);
+        float Height3 =  unitB.corpus_height_2*0.2f;
+        float[]xy1 = Method.tower_xy_2(unitB.x, y1-Height3,
+                -Height,0,-unitB.rotation_corpus);
+    //                 float[]xy2 = Method.tower_xy_2(unit.x,y1-unit.corpus_height_2*0.6f,
+    //                         0.0f,0,-unit.rotation_corpus);
+        float[]xy3 = Method.tower_xy_2(unitB.x,y1-Height3,
+                Height,0,-unitB.rotation_corpus);
+
+        if (rect_bull((int) xy1[0] ,(int) xy1[1], (int) unitB.corpus_width,Height2, -unitB.rotation_corpus,this.eclipse)) {
+            armor_damage(unitB, unitB.armorBack);
+            //System.out.println("1");
+        }
+        else if (rect_bull((int) xy3[0],
+                (int) xy3[1]
+                , (int) unitB.corpus_width,
+                Height2, -unitB.rotation_corpus,this.eclipse)) {
+            armor_damage(unitB, unitB.armorFront);
+            //System.out.println("3");
+        }
+    //                 else if (rect_bull((int) xy2[0],
+    //                         (int) xy2[1]
+    //                 , (int) unit.corpus_width,
+    //                         (int) ((int) unit.corpus_height*0.6), (int) this.x, (int) this.y, this.size, -unit.rotation_corpus)) {
+    //                     armor_damage(unit,unit.armorCenter);
+    //                     System.out.println("2");
+    //                 }
+        else{
+            //System.out.println("4");
+            armor_damage(unitB, unitB.armorCenter);
+        }
+        unitB.IndicatorHpInit();
+        return;
 
     }
+    protected final void CorpusBullet(){
+        for(int i = 0;i< this.UnitListCollision.size();i++) {
+            Unit unit = this.UnitListCollision.get(i);
+            if (rect_bull(unit.area,this.eclipse)) {
+                clear_sost = true;
+                unitB = unit;
+                return;
+             }
+
+        }
 
     }
     protected final void CorpusBulletClient(){
         for(int i = 0;i< this.UnitListCollision.size();i++) {
             Unit unit = this.UnitListCollision.get(i);
-                if (rect_bull(unit.area,this.eclipse)) {
-                    this.clear_sost = true;
-                    return;
-                }
+            if (rect_bull(unit.area,this.eclipse)) {
+                clear_sost = true;
+                return;
+            }
+
         }
+
     }
     protected final void armor_damage(Unit unit,float armor){
         int DamageTotal = (int) (this.damage-((this.damage*0.01f*(armor-this.penetration))));
