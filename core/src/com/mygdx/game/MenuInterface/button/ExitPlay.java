@@ -1,4 +1,4 @@
-package com.mygdx.game.UI.button;
+package com.mygdx.game.MenuInterface.button;
 
 import com.mygdx.game.MapFunction.MapScan;
 import com.mygdx.game.block.Block;
@@ -10,8 +10,7 @@ import com.mygdx.game.main.ServerMain;
 
 import static com.mygdx.game.MapFunction.MapScan.MapSize;
 
-import static com.mygdx.game.main.ActionGame.ActionGameH;
-import static com.mygdx.game.main.ActionGame.ActionMenu;
+import static com.mygdx.game.main.ActionGame.*;
 import static com.mygdx.game.main.Main.*;
 import static com.mygdx.game.main.ServerMain.nConnect;
 import static com.mygdx.game.method.RenderCenter.IndBuilding;
@@ -42,10 +41,12 @@ public class ExitPlay extends Button{
                 ServerMain.Server.close();
                 nConnect = 0;
                 ServerMain.Server = null;
+                ActionGameH.stopWorkers();
             }
             else{
                 ClientMain.Client.close();
                 ClientMain.Client = null;
+                ActionGameCl.stopWorkers();
             }
             ActionGameMain = ActionMenu;
             ActionGameTotal = null;

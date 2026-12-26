@@ -11,7 +11,7 @@ import com.mygdx.game.build.Building;
 import com.mygdx.game.bull.Bullet;
 import com.mygdx.game.main.ClientMain;
 import com.mygdx.game.main.Main;
-import com.mygdx.game.UI.button.Button;
+import com.mygdx.game.MenuInterface.button.Button;
 import com.mygdx.game.object_map.MapObject;
 import com.mygdx.game.particle.Particle;
 import com.mygdx.game.unit.Unit;
@@ -394,6 +394,7 @@ public class Keyboard extends InputAdapter{
         for(Bullet bull : Main.BulletList){
             if(bull != null) {
                 bull.size_render = (int) (bull.size * Main.Zoom);
+                bull.size_render2 = (int) (bull.size2 * Main.Zoom);
             }
         }
         for(int i = 0;i<UnitList.size();i++){

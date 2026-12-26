@@ -15,7 +15,7 @@ public class FlameSpawn extends Particle {
         this.size = 70;
         this.size_render = (int) (size*Main.Zoom);
         this.size_render2 = (int) (size_render*0.5f);
-        this.time_delete = 400;
+        this.time_delete = 4f;
         grass_delete();
         rgb = RGBFlame;
         light = LightSystem.addLight().set(this.x,this.y,new Color(RGBFlame[0],RGBFlame[1]

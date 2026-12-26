@@ -1,4 +1,4 @@
-package com.mygdx.game.UI;
+package com.mygdx.game.MenuInterface;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;

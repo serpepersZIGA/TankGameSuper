@@ -25,4 +25,7 @@ public class ActionGame {
     public void startWorkers() {
 
     }
+    public void stopWorkers() {
+
+    }
 }

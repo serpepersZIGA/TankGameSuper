@@ -13,7 +13,7 @@ public class Bang extends Particle {
         this.size = size;
         this.size_render = (int)(size*Main.Zoom);
         this.interval_rise_size = 12;
-        this.time_delete = 30;
+        this.time_delete = 0.25f;
         this.r = (float)0.0039215f*(160+rand.rand(70));
         this.g = (float)0.0039215f*(90+rand.rand(60));
         this.b = (float)0.0039215f*(20+rand.rand(3));
@@ -22,7 +22,9 @@ public class Bang extends Particle {
     public void all_action() {
         size_rise();
         float[]xy = Main.RC.render_objZoom(this.x,this.y);
-        Main.Render.circle(xy[0],xy[1],(int)(size* Main.Zoom),new Color(r,g,b,(float)0.4));
+        size_render2 = (int)(size* Main.Zoom*0.5f);
+        Main.Render.circle(xy[0]-size_render2,xy[1]-size_render2
+                ,(int)(size* Main.Zoom),new Color(r,g,b,(float)0.4));
         timer(Main.BangList);
     }
 

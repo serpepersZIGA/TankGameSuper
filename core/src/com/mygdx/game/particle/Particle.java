@@ -25,7 +25,7 @@ public abstract class Particle {
     public float g;
     public float b;
     public static float rad;
-    protected int time_delete;
+    protected float time_delete;
     public static int brightness = 200;
     private int sound_time;
     public float seed;
@@ -33,7 +33,7 @@ public abstract class Particle {
     public static final float r_m =(float)(5.0/255);
     public static final float g_m =(float)(3.0/255);
     public static final float b_m =(float)(1.0/255);
-    protected int time_spawn,time_spawn_max;
+    protected float time_spawn,time_spawn_max;
     public int x_rend,y_rend,size_render,size_render2;
     public LightingMainSystem.Light light;
     public  static ArrayList<Particle>ClearLiquidList = new ArrayList<>();
@@ -47,13 +47,13 @@ public abstract class Particle {
     public float[]rgb;
 
     protected void timer(ArrayList<Particle> obj){
-        this.time_delete -= 1;
+        this.time_delete -= TimeGlobal;
         if(this.time_delete <= 0){
             obj.remove(this);
         }
     }
     protected void timerFlame(ArrayList<Particle> obj){
-        this.time_delete -= 1;
+        this.time_delete -= TimeGlobal;
         if(this.time_delete <= 0){
             obj.remove(this);
             LightListClear.add(light);

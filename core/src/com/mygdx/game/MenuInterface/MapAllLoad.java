@@ -1,14 +1,14 @@
-package com.mygdx.game.UI;
+package com.mygdx.game.MenuInterface;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.mygdx.game.main.Main;
-import com.mygdx.game.UI.button.Button;
-import com.mygdx.game.UI.button.MapLoad;
+import com.mygdx.game.MenuInterface.button.Button;
+import com.mygdx.game.MenuInterface.button.MapLoad;
 
 
 import static com.mygdx.game.main.ActionMenu.LenghtListMap;
-import static com.mygdx.game.UI.button.MapLoad.MapChoiceList;
+import static com.mygdx.game.MenuInterface.button.MapLoad.MapChoiceList;
 
 public class MapAllLoad{
     public static void MapCount(){

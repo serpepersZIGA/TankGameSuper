@@ -8,6 +8,8 @@ public class Circle extends UpdaterBullet{
 
     public void Update(Bullet bullet) {
         bullet.center_render();
-        Main.Render.circle(bullet.x_rend,bullet.y_rend,bullet.size_render,new Color(bullet.r,bullet.g,bullet.b,1));
+        Main.Render.circle(bullet.x_rend-bullet.size_render2
+                ,bullet.y_rend-bullet.size_render2
+                ,bullet.size_render,new Color(bullet.r,bullet.g,bullet.b,1));
     }
 }

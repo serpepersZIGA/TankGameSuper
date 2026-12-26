@@ -1,9 +1,9 @@
-package com.mygdx.game.UI.button.ButoonTeam;
+package com.mygdx.game.MenuInterface.button.ButoonTeam;
 
-import com.mygdx.game.UI.button.Button;
+import com.mygdx.game.MenuInterface.button.Button;
 import com.mygdx.game.main.Main;
 
-import static com.mygdx.game.UI.button.ButtonTank.TankChoice.TankChoiceList;
+import static com.mygdx.game.MenuInterface.button.ButtonTank.TankChoice.TankChoiceList;
 import static com.mygdx.game.main.ActionMenu.LenghtListTeam;
 
 public class CommandAllLoad {

@@ -3,40 +3,25 @@ package com.mygdx.game.main;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.GL20;
 import com.mygdx.game.Inventory.InventoryInterface;
-import com.mygdx.game.Inventory.ItemObject;
-import com.mygdx.game.Network.DebrisPacket;
-import com.mygdx.game.Network.PacketUnitUpdate;
-import com.mygdx.game.Network.TowerPack;
-import com.mygdx.game.Network.TransportPacket;
 import com.mygdx.game.Shader.FlameShader;
 import com.mygdx.game.Shader.LiquidShader;
-import com.mygdx.game.UI.button.Button;
+import com.mygdx.game.MenuInterface.button.Button;
 import com.mygdx.game.bull.Bullet;
-import com.mygdx.game.method.CycleTimeDay;
 import com.mygdx.game.method.Keyboard;
-import com.mygdx.game.object_map.MapObject;
-import com.mygdx.game.unit.AI;
 import com.mygdx.game.unit.Squad;
 import com.mygdx.game.unit.Unit;
 
-import java.util.ArrayList;
 import java.util.concurrent.BrokenBarrierException;
 
 import static com.mygdx.game.Inventory.ItemObject.ItemList;
-import static com.mygdx.game.Sound.SoundRegister.SoundPack;
-import static com.mygdx.game.UI.button.ButtonTank.TankChoice.TankChoiceList;
-import static com.mygdx.game.UI.button.MapLoad.MapChoiceList;
+import static com.mygdx.game.MenuInterface.button.ButtonTank.TankChoice.TankChoiceList;
+import static com.mygdx.game.MenuInterface.button.MapLoad.MapChoiceList;
 import static com.mygdx.game.Weather.WeatherMainSystem.RippleIteration;
 import static com.mygdx.game.Weather.WeatherMainSystem.WeatherIteration;
-import static com.mygdx.game.build.BuildRegister.PacketBuilding;
-import static com.mygdx.game.bull.BulletRegister.PacketBull;
-import static com.mygdx.game.main.ActionGameHost.server_packet;
 import static com.mygdx.game.main.ActionMenu.*;
 import static com.mygdx.game.main.Main.*;
 import static com.mygdx.game.main.ServerMain.Server;
 import static com.mygdx.game.method.Option.SoundProcent;
-import static com.mygdx.game.unit.TransportRegister.*;
-import static com.mygdx.game.unit.Unit.AIScan;
 
 public class ActionMenuHost extends ActionGame{
     private int e = 0;
@@ -131,7 +116,7 @@ public class ActionMenuHost extends ActionGame{
 
         if(flame_spawn_time > 0){flame_spawn_time-=1;}
         Batch.begin();
-        Render.polyBatch.begin();
+       // Render.polyBatch.begin();
         Main.RC.render_block();
         RippleIteration(Batch);
 
@@ -147,7 +132,7 @@ public class ActionMenuHost extends ActionGame{
 //            Main.FlameList.get(i).all_action();}
 //        for (i = 0; i< Main.FlameParticleList.size(); i++){
 //            Main.FlameParticleList.get(i).all_action();}
-        Render.polyBatch.flush();
+       // Render.polyBatch.flush();
 
         FlameShader.FlameShaderIteration();
         Batch.setShader(LightSystem.shader);
@@ -156,7 +141,7 @@ public class ActionMenuHost extends ActionGame{
             ItemList.get(i).IterationItem();
         }
 
-        Render.polyBatch.flush();
+       // Render.polyBatch.flush();
 
 //        for(i = 0;i< DebrisList.size();i++) {
 //            Unit debris = DebrisList.get(i);
@@ -255,7 +240,7 @@ public class ActionMenuHost extends ActionGame{
             }
         }
         if(Server == null){
-            Render.polyBatch.end();
+            //Render.polyBatch.end();
             Batch.end();
             return;
         }
@@ -293,7 +278,7 @@ public class ActionMenuHost extends ActionGame{
                 break;
         }
 
-        Render.polyBatch.end();
+      //  Render.polyBatch.end();
         Batch.end();
         WeatherIteration(Batch);
         if(flame_spawn_time <= 0){flame_spawn_time=flame_spawn_time_max;}

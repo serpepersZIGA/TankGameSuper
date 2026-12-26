@@ -14,8 +14,8 @@ public class Flame extends Particle {
         this.y = y;
         this.size = 14+rand.rand(10);
         this.size_render = (int)(size*Main.Zoom);
-        time_spawn_max = 60;
-        this.time_delete = 60;
+        time_spawn_max = 0.6f;
+        this.time_delete = 0.6f;
         super.size_update();
         switch(rand.rand(3)){
             case 0:{r = FlameR;g = FlameG;b = FlameB;break;}

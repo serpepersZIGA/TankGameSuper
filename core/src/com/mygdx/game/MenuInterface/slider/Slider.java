@@ -1,4 +1,4 @@
-package com.mygdx.game.UI.slider;
+package com.mygdx.game.MenuInterface.slider;
 
 import com.badlogic.gdx.graphics.Color;
 import com.mygdx.game.method.Keyboard;

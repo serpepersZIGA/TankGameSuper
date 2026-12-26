@@ -1,7 +1,7 @@
-package com.mygdx.game.UI.button.ButtonTank;
+package com.mygdx.game.MenuInterface.button.ButtonTank;
 
 
-import com.mygdx.game.UI.button.Button;
+import com.mygdx.game.MenuInterface.button.Button;
 
 
 import java.util.ArrayList;

@@ -65,8 +65,8 @@ public abstract class Unit implements Cloneable{
     public Cannon CannonUnit;
     public int differenceY, differenceX,hp,max_hp,time_spawn_soldat_max = 200,x_rend,y_rend,x_tower_rend,y_tower_rend,
     nConnect,HpBase,differenceZoom,difference2Zoom,differenceTotalZoom;
-    public int time_sound_motor = time_max_sound_motor;
-    public static int time_max_sound_motor = 20;
+    public float time_sound_motor = time_max_sound_motor;
+    public static float time_max_sound_motor = 0.52f;
     public Sound sound_fire;
     public float fire_x,time_spawn_soldat;
     public byte TeamKill = 0;
@@ -639,7 +639,7 @@ public abstract class Unit implements Cloneable{
 //        }
     }
     public final void MotorControl(){
-        this.time_sound_motor -= 1;
+        this.time_sound_motor -= TimeGlobal;
         for(Unit Track : TrackUnitList) {
             Track.speed = this.speed;
         }

@@ -7,26 +7,23 @@ import com.mygdx.game.Inventory.Equipment.EquipmentInterface;
 import com.mygdx.game.Inventory.Inventory;
 import com.mygdx.game.Inventory.InventoryInterface;
 import com.mygdx.game.Inventory.Item;
-import com.mygdx.game.Inventory.ItemRegister;
 import com.mygdx.game.Network.PacketServer;
 import com.mygdx.game.Network.Packet_client;
 import com.mygdx.game.Shader.FlameShader;
 import com.mygdx.game.Shader.LiquidShader;
 import com.mygdx.game.block.Block;
 import com.mygdx.game.bull.Bullet;
-import com.mygdx.game.UI.button.Button;
-import com.mygdx.game.UI.slider.Slider;
+import com.mygdx.game.MenuInterface.button.Button;
+import com.mygdx.game.MenuInterface.slider.Slider;
 import com.mygdx.game.method.Keyboard;
 import com.mygdx.game.particle.Particle;
 import com.mygdx.game.unit.Unit;
 
-import static com.mygdx.game.Inventory.Item.IDListItem;
 import static com.mygdx.game.Weather.WeatherMainSystem.*;
 import static com.mygdx.game.main.Main.*;
-import static com.mygdx.game.UI.button.ButtonTank.TankChoice.TankChoiceList;
-import static com.mygdx.game.UI.button.MapLoad.MapChoiceList;
+import static com.mygdx.game.MenuInterface.button.ButtonTank.TankChoice.TankChoiceList;
+import static com.mygdx.game.MenuInterface.button.MapLoad.MapChoiceList;
 import static com.mygdx.game.method.Option.SoundProcent;
-import static com.mygdx.game.unit.Unit.IDList;
 
 public class ActionMenu extends ActionGame {
     private int i;
@@ -71,7 +68,7 @@ public class ActionMenu extends ActionGame {
         if(flame_spawn_time > 0){flame_spawn_time-=1;}
         Batch.begin();
 
-        Render.polyBatch.begin();
+       // Render.polyBatch.begin();
         Main.RC.render_block();
         RippleIteration(Batch);
 
@@ -94,7 +91,7 @@ public class ActionMenu extends ActionGame {
 //            Main.FlameList.get(i).all_action();}
 //        for (i = 0; i< Main.FlameParticleList.size(); i++){
 //            Main.FlameParticleList.get(i).all_action();}
-        Render.polyBatch.flush();
+        //Render.polyBatch.flush();
 //        Render.end();
 //        Render.begin();
 
@@ -129,7 +126,7 @@ public class ActionMenu extends ActionGame {
 //            }
 //
 //        }
-        Render.polyBatch.flush();
+        //Render.polyBatch.flush();
 
 //        for(Unit unit : UnitList) {
 //            unit.all_action_client();
@@ -214,7 +211,7 @@ public class ActionMenu extends ActionGame {
 
         if(flame_spawn_time <= 0){flame_spawn_time=flame_spawn_time_max;}
 
-        Render.polyBatch.end();
+       // Render.polyBatch.end();
 
 
         Batch.end();

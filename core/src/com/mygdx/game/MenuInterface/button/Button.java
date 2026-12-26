@@ -1,4 +1,4 @@
-package com.mygdx.game.UI.button;
+package com.mygdx.game.MenuInterface.button;
 
 import com.badlogic.gdx.graphics.Color;
 import com.mygdx.game.method.Keyboard;

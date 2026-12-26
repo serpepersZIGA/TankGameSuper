@@ -36,6 +36,8 @@ import static com.mygdx.game.unit.Unit.AIScan;
 import static com.mygdx.game.unit.Unit.InitUnitAdd;
 
 public class ActionGameHost extends ActionGame{
+    private Thread BulletThread;
+    private Thread UnitThread;
 
 
     //private static IterationBullet IterationBullet = new IterationBullet();
@@ -131,12 +133,12 @@ public class ActionGameHost extends ActionGame{
 
         if(flame_spawn_time > 0){flame_spawn_time-=1;}
         Batch.begin();
-        Render.polyBatch.begin();
+        //Render.polyBatch.begin();
         Main.RC.render_block();
         RippleIteration(Batch);
 
         LiquidShader.AcidShaderIteration();
-        Render.polyBatch.flush();
+        //Render.polyBatch.flush();
 
         FlameShader.FlameShaderIteration();
         Batch.setShader(LightSystem.shader);
@@ -145,7 +147,7 @@ public class ActionGameHost extends ActionGame{
             ItemList.get(i).IterationItem();
         }
 
-        Render.polyBatch.flush();
+        //Render.polyBatch.flush();
 
         for (Integer ind : Bullet.BulletListInd) {
             Bullet bullet = BulletList.get(ind);
@@ -205,13 +207,13 @@ public class ActionGameHost extends ActionGame{
 
         for (i= 0; i< Main.BangList.size(); i++){
             Main.BangList.get(i).all_action();}
-        Render.polyBatch.end();
+        //Render.polyBatch.end();
         Batch.end();
         WeatherIteration(Batch);
         if(flame_spawn_time <= 0){flame_spawn_time=flame_spawn_time_max;}
         CycleDayNight.WorkTime();
         try {
-            frameStart.await(); // запустить три обновления
+            frameStart.await();// запустить три обновления
             frameDone.await();  // дождаться их завершения
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -429,13 +431,33 @@ public class ActionGameHost extends ActionGame{
         PacketBull.clear();
         PacketBuilding.clear();
     }
-    public static final CyclicBarrier frameStart = new CyclicBarrier(3);
-    public static final CyclicBarrier frameDone  = new CyclicBarrier(3);
+    public static CyclicBarrier frameStart;
+    public static CyclicBarrier frameDone ;
     public volatile boolean running = true;
     public void startWorkers() {
-        new Thread(() -> worker(new IterationBullet()), "bullets").start();
-        new Thread(() -> worker(new IterationUnit()), "units").start();
+        running = true;
+        frameStart = new CyclicBarrier(3);
+        frameDone  = new CyclicBarrier(3);
+        BulletThread = new Thread(() -> worker(new IterationBullet()), "bullets");
+        UnitThread = new Thread(() -> worker(new IterationUnit()), "units");
+        BulletThread.start();
+        UnitThread.start();
         //new Thread(() -> worker(new IterationDebris()), "debris").start();
+    }
+    public void stopWorkers() {
+        running = false;
+
+        if (BulletThread != null)BulletThread.interrupt();
+        if (UnitThread != null)UnitThread.interrupt();
+
+        try {
+            if (BulletThread != null)BulletThread.join();
+            if (UnitThread != null)UnitThread.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        frameStart.reset();
+        frameDone.reset();
     }
 
     private void worker(Runnable update) {

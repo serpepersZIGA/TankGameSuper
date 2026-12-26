@@ -12,7 +12,7 @@ import static com.mygdx.game.object_map.MapObject.SpawnWave;
 import static java.lang.StrictMath.abs;
 
 public class CycleTimeDay {
-    public static int timeDay,timeNight,totalTime,MaxTime,timeTransitionDay,timeTransitionNight;
+    public static float timeDay,timeNight,totalTime,MaxTime,timeTransitionDay,timeTransitionNight;
     public static float lightDay,lightNight,lightTotal,lightPurpose,lightFlame, lightGlobal
             ,lightRealGlobal,lightColorGlobal;
 
@@ -20,11 +20,11 @@ public class CycleTimeDay {
     public static int ConfigTime;
     public static float CycleDay;
 
-    public CycleTimeDay(int timeDay,int timeNight,int timeTransitionDay,int timeTransitionNight,float lightDay,float lightNight){
-        CycleTimeDay.timeDay = timeDay* Main.FPS;
-        CycleTimeDay.timeNight = timeNight* Main.FPS;
-        CycleTimeDay.timeTransitionDay = timeTransitionDay* Main.FPS;
-        CycleTimeDay.timeTransitionNight = timeTransitionNight* Main.FPS;
+    public CycleTimeDay(float timeDay,float timeNight,float timeTransitionDay,float timeTransitionNight,float lightDay,float lightNight){
+        CycleTimeDay.timeDay = timeDay;
+        CycleTimeDay.timeNight = timeNight;
+        CycleTimeDay.timeTransitionDay = timeTransitionDay;
+        CycleTimeDay.timeTransitionNight = timeTransitionNight;
         CycleTimeDay.lightDay = lightDay;
         CycleTimeDay.lightFlame = CycleTimeDay.lightDay+0.1f;
         CycleTimeDay.lightNight = lightNight;
@@ -47,7 +47,7 @@ public class CycleTimeDay {
         LightSystem.setAmbientColor(new Color(0,0,0,lightTotal));
         LightSystem.setMinLightness(lightTotal);
 
-        totalTime += 1;
+        totalTime += TimeGlobal;
         if (MaxTime < totalTime) {
             ConfigTime += 1;
             if (ConfigTime > 3) {
@@ -85,10 +85,10 @@ public class CycleTimeDay {
         }
         switch (ConfigTime) {
             case 1: {
-                lightTotal += lightVariabilityNightDay;
+                lightTotal += lightVariabilityNightDay*TimeGlobal;
                 break;
             } case 3: {
-                lightTotal += lightVariabilityDayNight;
+                lightTotal += lightVariabilityDayNight*TimeGlobal;
             }
         }
     }

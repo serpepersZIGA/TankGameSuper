@@ -1,12 +1,9 @@
-package com.mygdx.game.UI.button.ButoonTeam;
+package com.mygdx.game.MenuInterface.button.ButoonTeam;
 
-import com.mygdx.game.UI.button.Button;
+import com.mygdx.game.MenuInterface.button.Button;
 import com.mygdx.game.unit.Unit;
 
 import java.util.ArrayList;
-
-import static com.mygdx.game.main.Main.KeyboardObj;
-import static com.mygdx.game.main.Main.SpawnIDPlayer;
 
 public class TeamChoice extends Button {
     public static ArrayList<Button> TeamChoiceList = new ArrayList<>();

@@ -5,30 +5,25 @@ import com.badlogic.gdx.graphics.GL20;
 import com.mygdx.game.Inventory.InventoryInterface;
 import com.mygdx.game.Shader.FlameShader;
 import com.mygdx.game.Shader.LiquidShader;
-import com.mygdx.game.UI.button.Button;
+import com.mygdx.game.MenuInterface.button.Button;
 import com.mygdx.game.bull.Bullet;
 import com.mygdx.game.method.Keyboard;
-import com.mygdx.game.particle.Particle;
 import com.mygdx.game.unit.SpawnPlayer.SpawnPlayerPack;
 import com.mygdx.game.unit.Unit;
 
 import java.util.concurrent.BrokenBarrierException;
-import java.util.concurrent.ExecutionException;
 
 import static com.mygdx.game.Inventory.ItemObject.ItemList;
 import static com.mygdx.game.Sound.SoundPlay.soundPlayClient;
-import static com.mygdx.game.UI.button.ButtonTank.TankChoice.TankChoiceList;
-import static com.mygdx.game.UI.button.MapLoad.MapChoiceList;
+import static com.mygdx.game.MenuInterface.button.ButtonTank.TankChoice.TankChoiceList;
+import static com.mygdx.game.MenuInterface.button.MapLoad.MapChoiceList;
 import static com.mygdx.game.Weather.WeatherMainSystem.RippleIteration;
 import static com.mygdx.game.Weather.WeatherMainSystem.WeatherIteration;
-import static com.mygdx.game.main.ActionGameClient.ConfBulletAdd;
 import static com.mygdx.game.main.ActionMenu.*;
 import static com.mygdx.game.main.ClientMain.Client;
 import static com.mygdx.game.main.Main.*;
 import static com.mygdx.game.main.Main.Batch;
-import static com.mygdx.game.main.ServerMain.Server;
 import static com.mygdx.game.method.Option.SoundProcent;
-import static com.mygdx.game.unit.TransportRegister.packetUnitUpdate;
 
 public class ActionMenuClient extends ActionGame{
     public static void ActionGameClientIteration(){
@@ -90,7 +85,7 @@ public class ActionMenuClient extends ActionGame{
 
 
         Batch.begin();
-        Render.polyBatch.begin();
+        //Render.polyBatch.begin();
         RC.render_block();
         RippleIteration(Batch);
 
@@ -106,7 +101,7 @@ public class ActionMenuClient extends ActionGame{
 //        for (i = 0; i< FlameParticleList.size(); i++){
 //            FlameParticleList.get(i).all_action();}
 
-        Render.polyBatch.flush();
+       // Render.polyBatch.flush();
 
         FlameShader.FlameShaderIteration();
         Batch.setShader(LightSystem.shader);
@@ -114,7 +109,7 @@ public class ActionMenuClient extends ActionGame{
         for(int i = 0;i<ItemList.size();i++){
             ItemList.get(i).IterationItemClient();
         }
-        Render.polyBatch.flush();
+        //Render.polyBatch.flush();
 
         for (Integer ind : Bullet.BulletListInd) {
             Bullet bullet = BulletList.get(ind);
@@ -193,7 +188,7 @@ public class ActionMenuClient extends ActionGame{
             }
         }
         if(Client == null){
-            Render.polyBatch.end();
+            //Render.polyBatch.end();
             Batch.end();
             return;
         }
@@ -229,7 +224,7 @@ public class ActionMenuClient extends ActionGame{
                 }
                 break;
         }
-        Render.polyBatch.end();
+       // Render.polyBatch.end();
         Batch.end();
         WeatherIteration(Batch);
         //PackUpdateUnit();

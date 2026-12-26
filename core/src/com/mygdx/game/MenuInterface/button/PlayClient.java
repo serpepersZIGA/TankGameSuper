@@ -1,4 +1,4 @@
-package com.mygdx.game.UI.button;
+package com.mygdx.game.MenuInterface.button;
 
 import com.mygdx.game.main.Main;
 

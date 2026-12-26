@@ -29,8 +29,8 @@ import static java.lang.StrictMath.*;
 
 public abstract class Bullet implements Serializable,Cloneable {
     public float x,y,speed,damage,penetration,rotation,speed_x,speed_y,damage_fragment,penetration_fragment,t_damage,time;
-    public int size,AmountFragment,x_rend,y_rend,size_render,x2,y2,sizeRandom,ind;
-    public static float r_wane = 4f/255f,g_wane= 1.7f/255f,b_wane= 1f/255f;
+    public int size,AmountFragment,x_rend,y_rend,size_render,x2,y2,sizeRandom,ind,size2,size_render2;
+    public static float r_wane = 3.5f/255f,g_wane= 1.5f/255f,b_wane= 1f/255f;
     public UpdaterBullet updaterBullet;
     public float  r,g,b;
     public boolean AcidSpawn,TypeShape;
@@ -43,7 +43,7 @@ public abstract class Bullet implements Serializable,Cloneable {
     public Ellipse2D eclipse;
     public static ArrayList<Bullet>BulletListClear = new ArrayList<>();
     public static ArrayList<Integer> BulletListInd = new ArrayList<>();
-    public final ArrayList<Unit>UnitListCollision = new ArrayList<>();
+    public ArrayList<Unit>UnitListCollision;
 
     //public static ArrayList<Bullet> BulletListDown=new ArrayList<Bullet>(),BulletListUp=new ArrayList<Bullet>();
     public FunctionalList functionalList;
@@ -89,8 +89,9 @@ public abstract class Bullet implements Serializable,Cloneable {
             bullet.AmountFragment = AmountFragment;
             bullet.t_damage = tDamage;
             bullet.time = time;
+            bullet.UnitListCollision = new ArrayList<>();
             if(bullet.TypeShape){
-                bullet.size += rand.rand(bullet.sizeRandom);
+                bullet.size += rand.rand(bullet.sizeRandom)*2;
             }
             else {
                 bullet.x2 +=rand.rand(bullet.sizeRandom);
@@ -98,6 +99,7 @@ public abstract class Bullet implements Serializable,Cloneable {
                 bullet.size = bullet.x2;
             }
             bullet.size_render = (int)(bullet.size*Main.Zoom);
+            bullet.size_render2 = (int)(bullet.size2*Main.Zoom);
             bullet.speed_save();
 //            switch (bullet.height){
 //                case 1:
@@ -147,6 +149,7 @@ public abstract class Bullet implements Serializable,Cloneable {
             bullet.AmountFragment = AmountFragment;
             bullet.t_damage = tDamage;
             bullet.time = time;
+            bullet.UnitListCollision = new ArrayList<>();
             if(bullet.TypeShape){
                 bullet.size += rand.rand(bullet.sizeRandom);
             }
@@ -156,6 +159,7 @@ public abstract class Bullet implements Serializable,Cloneable {
                 bullet.size = bullet.x2;
             }
             bullet.size_render = (int)(bullet.size*Main.Zoom);
+            bullet.size_render2 = (int)(bullet.size2*Main.Zoom);
             bullet.speed_save();
 //            switch (bullet.height){
 //                case 1:
@@ -197,6 +201,7 @@ public abstract class Bullet implements Serializable,Cloneable {
             bullet.height = height;
             bullet.speed = speed;
             bullet.time = time;
+            bullet.UnitListCollision = new ArrayList<>();
             if(bullet.TypeShape){
                 bullet.size += rand.rand(bullet.sizeRandom);
             }
@@ -206,6 +211,7 @@ public abstract class Bullet implements Serializable,Cloneable {
                 bullet.size = bullet.x2;
             }
             bullet.size_render = (int)(bullet.size*Main.Zoom);
+            bullet.size_render2 = (int)(bullet.size2*Main.Zoom);
             bullet.speed_save();
             bullet.eclipse = new Ellipse2D.Double(bullet.x, bullet.y, bullet.size,bullet.size);
 //            switch (bullet.height){
@@ -241,6 +247,7 @@ public abstract class Bullet implements Serializable,Cloneable {
             bullet.AmountFragment = AmountFragment;
             bullet.t_damage = tDamage;
             bullet.time = time;
+            bullet.UnitListCollision = new ArrayList<>();
             if(bullet.TypeShape){
                 bullet.size += rand.rand(bullet.sizeRandom);
             }
@@ -251,6 +258,7 @@ public abstract class Bullet implements Serializable,Cloneable {
             }
             bullet.eclipse = new Ellipse2D.Double(bullet.x, bullet.y, bullet.size,bullet.size);
             bullet.size_render = (int)(bullet.size*Main.Zoom);
+            bullet.size_render2 = (int)(bullet.size2*Main.Zoom);
             bullet.speed_save();
             return bullet;
         } catch (CloneNotSupportedException e) {

@@ -1,17 +1,12 @@
 #version 300 es
-#ifdef GL_ES
-    precision mediump float;
-#endif
+precision mediump float;
 
-#define MAX 100
-
-uniform vec2 u_resolution;
-
-out vec4 fragColor;
+#define MAX_LIGHTS 100
 
 uniform sampler2D u_texture;
 uniform vec4 u_ambientColor;
 uniform float u_minLightness;
+uniform int u_activeLights;
 
 struct Light {
     vec2 position;
@@ -21,44 +16,77 @@ struct Light {
     float transparency;
 };
 
-uniform int u_activeLights;
-uniform Light u_lights[MAX];
+uniform Light u_lights[MAX_LIGHTS];
 
 in vec4 v_color;
 in vec2 v_texCoords;
 in vec2 v_worldPos;
 
+out vec4 fragColor;
 
 void main() {
-    vec4 color;
     vec4 texColor = texture(u_texture, v_texCoords) * v_color;
-    float dist;
-    float attenuation;
-    vec4 lightEffect;
-    vec4 finalColor;
-    int i;
-    if (texColor.a <= 0.0) discard;
-    vec4 accumulatedLight = u_ambientColor;
-    for (i = 0; i < MAX; i++) {
-        if (i >= u_activeLights) break;
-        Light light = u_lights[i];
-        dist = distance(v_worldPos, light.position);
-        if (dist > light.radius) continue;
 
-        attenuation = 1.0 - smoothstep(light.radius
-       * 0.15 /* 0.1 - это обратно пропорациональная сила рассеивания. Чем больше тем жестче */, light.radius, dist);
-        attenuation *= (1.0 - light.transparency);
-        attenuation = pow(attenuation, 1.5);
-        lightEffect = (light.color * light.intensity * attenuation *(1.0-u_minLightness))
-         + ((light.radius / dist) * 0.05);
-        accumulatedLight.rgb += lightEffect.rgb * lightEffect.a;
-        accumulatedLight.a *= (1.0 - lightEffect.a * attenuation);
+    if (texColor.a <= 0.0) {
+        discard;
     }
-    finalColor = texColor;
-    if ((finalColor.r + finalColor.g + finalColor.b) * 0.3333 < 0.1)
-        finalColor.rgb += ((((accumulatedLight.r+texColor.r)*0.1) + (accumulatedLight.g+texColor.g)*0.5 + (accumulatedLight.b+texColor.b)*0.5) * 0.3333) * 0.25;
-    finalColor.rgb *= max(accumulatedLight.rgb, vec3(u_minLightness));
-    finalColor.rgb = clamp(finalColor.rgb, 0.0, 1.0);
-    finalColor.a = clamp(finalColor.a, 0.0, 1.0);
-    fragColor = finalColor*texColor;
+
+    vec3 lightSum = vec3(0.0);
+    int lightCount = clamp(u_activeLights, 0, MAX_LIGHTS);
+
+    for (int i = 0; i < MAX_LIGHTS; ++i) {
+        if (i >= lightCount) {
+            break;
+        }
+
+        Light light = u_lights[i];
+        float radius = max(light.radius, 0.0001);
+        float dist = length(v_worldPos - light.position);
+
+        if (dist >= radius) {
+            continue;
+        }
+
+        float normalizedDist = clamp(dist / radius, 0.0, 1.0);
+
+        // Плавное затухание к краю радиуса.
+        float falloff = 1.0 - smoothstep(0.0, 1.0, normalizedDist);
+        falloff = pow(max(falloff, 0.0), 1.0);
+
+        // Усиливаем свет рядом с центром источника.
+        float centerBoost = mix(
+            1.8,
+            1.0,
+            smoothstep(0.0, 0.5, normalizedDist)
+        );
+
+        float strength = max(light.intensity, 0.0)
+                       * (1.0 - clamp(light.transparency, 0.0, 1.0))
+                       * falloff
+                       * centerBoost;
+
+        // Цвета перекрывающихся источников складываются.
+        lightSum += light.color.rgb * strength;
+    }
+
+    float minLightness = clamp(u_minLightness, 0.0, 1.0);
+
+    vec3 ambient = max(
+        u_ambientColor.rgb,
+        vec3(minLightness)
+    );
+
+    // Верхний предел выше 1.0, чтобы не обрезать усиление в центре.
+    vec3 lighting = clamp(
+        ambient + lightSum,
+        vec3(minLightness),
+        vec3(1.8)
+    );
+
+    vec3 resultColor = texColor.rgb * lighting;
+
+    fragColor = vec4(
+        clamp(resultColor, 0.0, 1.0),
+        clamp(texColor.a, 0.0, 1.0)
+    );
 }

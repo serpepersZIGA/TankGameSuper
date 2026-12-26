@@ -13,9 +13,9 @@ public class FlameStatic extends Particle {
         this.y = y;
         this.size = 14+rand.rand(10);
         this.size_render = (int)(size*Main.Zoom);
-        this.size_2 = this.size/2;
-        this.time_delete = 60;
-        this.time_spawn_max = 60;
+        this.size_2 = this.size*0.5f;
+        this.time_delete = 0.6f;
+        this.time_spawn_max = 0.6f;
         this.time_spawn = this.time_spawn_max;
         int z = rand.rand(3);
         switch(z){
@@ -26,7 +26,7 @@ public class FlameStatic extends Particle {
     }
     @Override final
     public void all_action(){
-        create_flame_particle(Main.FlameParticleList);
+        //create_flame_particle(Main.FlameParticleList);
         this.update();
         timer(Main.FlameStaticList);
 
