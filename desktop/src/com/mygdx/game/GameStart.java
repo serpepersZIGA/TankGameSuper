@@ -14,7 +14,20 @@ public class GameStart {
 	public static Lwjgl3ApplicationConfiguration config;
 	public static int WidthWindow,HeightWindow,Monitor;
 	public static void main (String[] arg) {
-		config = new Lwjgl3ApplicationConfiguration();
+        String renderer = System.getProperty("tank.renderer", "opengl");
+        boolean benchmark = false;
+        for (String option : arg) {
+            if (option.startsWith("--renderer=")) renderer = option.substring("--renderer=".length());
+            if ("--benchmark".equals(option)) benchmark = true;
+        }
+        boolean vulkan = "vulkan".equalsIgnoreCase(renderer);
+        if (!vulkan && !"opengl".equalsIgnoreCase(renderer))
+            throw new IllegalArgumentException("Expected --renderer=opengl or --renderer=vulkan");
+        if (benchmark) {
+            FrameBenchmark.launch(vulkan ? new VulkanDriver() : null);
+            return;
+        }
+        config = new Lwjgl3ApplicationConfiguration();
         config.setOpenGLEmulation(Lwjgl3ApplicationConfiguration.GLEmulation.GL30, 3, 0);
 		//WindowSize("WindowSize/SizeWindow.txt");
 
@@ -35,7 +48,7 @@ public class GameStart {
 		config.setForegroundFPS(120);
 		config.setTitle("Game");
 		config.setWindowIcon("lips.png");
-		new Lwjgl3Application(new Main(WidthWindow,HeightWindow,120), config);
+		new Lwjgl3Application(new GameRenderer(new Main(WidthWindow,HeightWindow,120), vulkan), config);
 
 	}
 	private static void WindowSize(String path){
