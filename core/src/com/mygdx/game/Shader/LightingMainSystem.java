@@ -92,7 +92,20 @@ public class LightingMainSystem implements Disposable {
         minLightness = 0.3f;
     }
 
+    /** Optional destination for a non-GL batch. The sink copies the light data before returning. */
+    public interface LightSink {
+        void snapshotLights(Color ambient, float minimum, ArrayList<Light> visible);
+    }
+
     public void begin(SpriteBatch batch) {
+        if (batch instanceof LightSink) {
+            batch.begin();
+            batch.setShader(shader);
+            ((LightSink) batch).snapshotLights(ambientColor, minLightness, lightsRender);
+            batch.end();
+            removeExpiredLights();
+            return;
+        }
         batch.begin();
         Batch.setShader(shader);
 
@@ -125,6 +138,10 @@ public class LightingMainSystem implements Disposable {
         //batch.draw(TextureAtl.createSprite("Buffer2"),0,0,screenWidth,screenHeight);
         //batch.flush();
         batch.end();
+        removeExpiredLights();
+    }
+
+    private void removeExpiredLights() {
         for(Light light : LightListClear){
             LightSystem.lights.remove(light);
             lightsRender.remove(light);
