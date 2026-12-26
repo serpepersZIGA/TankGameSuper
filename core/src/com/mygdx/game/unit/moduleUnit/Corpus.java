@@ -5,6 +5,7 @@ import com.mygdx.game.unit.Unit;
 
 import java.util.Objects;
 
+import static Data.DataImage.TextureAtl;
 import static com.mygdx.game.unit.moduleUnit.RegisterModuleCorpus.CorpusListID;
 
 public class Corpus extends moduleUnit implements Cloneable{
@@ -98,6 +99,7 @@ public class Corpus extends moduleUnit implements Cloneable{
         unit.tower_x_const = CenterCorpusX;
         unit.tower_y_const = CenterCorpusY;
         unit.corpus_img = image;
+        unit.CorpusImage = TextureAtl.createSprite(image);
         unit.differenceY = Difference;
         for(int i = 0;i<functional.functional.size();i++){
             unit.functional.Add(functional.functional.get(i));

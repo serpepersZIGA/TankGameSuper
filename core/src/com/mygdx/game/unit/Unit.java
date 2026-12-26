@@ -2,6 +2,7 @@ package com.mygdx.game.unit;
 import Content.Particle.Blood;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.mygdx.game.Event.EventGame;
 import com.mygdx.game.Inventory.*;
 import com.mygdx.game.Inventory.Equipment.EquipmentInterface;
@@ -56,6 +57,7 @@ public abstract class Unit implements Cloneable{
     public static boolean AIScan;
     public ClassUnit classUnit = ClassUnit.Transport;
     public Inventory inventory, equipment;
+    public Sprite CorpusImage;
     public float x, y;
     public Corpus CorpusUnit;
     public Engine EngineUnit;

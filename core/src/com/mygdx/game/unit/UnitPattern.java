@@ -37,6 +37,7 @@ public class UnitPattern extends Unit {
         this.collision = TypeCollision.rect;
         this.CorpusUnit.CorpusLoad(this);
         this.EngineUnit.EngineLoad(this);
+        CorpusImage = TextureAtl.createSprite(this.corpus_img);
         ID = str;
         data();
         IDList.put(str,this);
@@ -58,6 +59,7 @@ public class UnitPattern extends Unit {
 //        }
         data_tower();
         cannon.CannonAddInit(this);
+        CorpusImage = TextureAtl.createSprite(this.tower_img);
 
     }
     public UnitPattern(Track track, Unit unit){
@@ -99,6 +101,7 @@ public class UnitPattern extends Unit {
         TowerUnitList = new ArrayList<>();
         ID = str;
         dataSoldat();
+        CorpusImage = TextureAtl.createSprite(this.corpus_img);
         IDList.put(str,this);
     }
     @Override final
@@ -126,7 +129,7 @@ public class UnitPattern extends Unit {
             Tower.UpdateTrack(Tower.speed);
         }
         RenderMethod.transorm_img(this.x_rend,this.y_rend,this.corpus_width_zoom,this.corpus_height_zoom
-                ,this.rotation_corpus,TextureAtl.createSprite(this.corpus_img),const_x_corpus,const_y_corpus);
+                ,this.rotation_corpus,CorpusImage,const_x_corpus,const_y_corpus);
         for(Unit Tower : TowerUnitList){
             Tower.x = x;
             Tower.y = y;
@@ -144,7 +147,7 @@ public class UnitPattern extends Unit {
             Tower.UpdateTrack();
         }
         RenderMethod.transorm_img(this.x_rend,this.y_rend,this.corpus_width_zoom,this.corpus_height_zoom
-                ,this.rotation_corpus,TextureAtl.createSprite(this.corpus_img),const_x_corpus,const_y_corpus);
+                ,this.rotation_corpus,CorpusImage,const_x_corpus,const_y_corpus);
         for(Unit Tower : TowerUnitList){
             Tower.x = x;
             Tower.y = y;
@@ -173,7 +176,7 @@ public class UnitPattern extends Unit {
         //this.y = tower_y;
         center_renderTower();
         RenderMethod.transorm_img(this.x_tower_rend,this.y_tower_rend,this.width_tower_zoom,this.height_tower_zoom
-                ,this.rotation_tower,TextureAtl.createSprite(this.tower_img),const_x_tower,const_y_tower
+                ,this.rotation_tower,CorpusImage,const_x_tower,const_y_tower
         );
     }
     public void UpdateTrack(float speed){

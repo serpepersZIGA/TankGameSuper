@@ -36,6 +36,7 @@ public class Building implements Serializable,Cloneable {
     public ArrayList<LightingMainSystem.Light>Lighting = new ArrayList<>();
     public String name;
     public String ID;
+    public Sprite Image;
     public boolean[][]ConstructBuilding;
     public int xMatrix,yMatrix;
     public int RightTopPointX,RightTopPointY;
@@ -63,6 +64,7 @@ public class Building implements Serializable,Cloneable {
 
         //RenderBuilding = Main.BuildingRegister.Update_big_build_wood1;
         this.build_image = Asset;
+        Image = TextureAtl.createSprite(build_image);
         this.ID = ID;
         ConstructBuilding = Struct;
     }
@@ -200,24 +202,24 @@ public class Building implements Serializable,Cloneable {
         switch(rotate) {
             case 0:{
                 RenderMethod.transorm_img((int) ((xy[0])* Main.Zoom),(int) (xy[1]* Main.Zoom)
-                        ,width_render,height_render,rotate,TextureAtl.createSprite(build_image));
+                        ,width_render,height_render,rotate,Image);
                 break;
             }
             case 90:{
                 RenderMethod.transorm_img((int) ((xy[0])* Main.Zoom),(int) (xy[1]* Main.Zoom)
-                        ,width_render,height_render,rotate,TextureAtl.createSprite(build_image),height_render2,height_render2);
+                        ,width_render,height_render,rotate,Image,height_render2,height_render2);
                 break;
             }
             case 180:{
                 RenderMethod.transorm_img((int) ((xy[0])* Main.Zoom),(int) (xy[1]* Main.Zoom)
-                        ,width_render,height_render,rotate,TextureAtl.createSprite(build_image),width_render2,height_render2);
+                        ,width_render,height_render,rotate,Image,width_render2,height_render2);
                 break;
 
             }
             case 270:{
 
                 RenderMethod.transorm_img((int) ((xy[0])* Main.Zoom),(int) (xy[1]* Main.Zoom)
-                        ,width_render,height_render,rotate,TextureAtl.createSprite(build_image),width_render2,width_render2);
+                        ,width_render,height_render,rotate,Image,width_render2,width_render2);
                 break;
             }
         }

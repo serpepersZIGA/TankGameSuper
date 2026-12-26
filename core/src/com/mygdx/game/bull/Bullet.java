@@ -91,7 +91,7 @@ public abstract class Bullet implements Serializable,Cloneable {
             bullet.time = time;
             bullet.UnitListCollision = new ArrayList<>();
             if(bullet.TypeShape){
-                bullet.size += rand.rand(bullet.sizeRandom)*2;
+                bullet.size = (bullet.size + rand.rand(bullet.sizeRandom))*2;
             }
             else {
                 bullet.x2 +=rand.rand(bullet.sizeRandom);
@@ -151,7 +151,7 @@ public abstract class Bullet implements Serializable,Cloneable {
             bullet.time = time;
             bullet.UnitListCollision = new ArrayList<>();
             if(bullet.TypeShape){
-                bullet.size += rand.rand(bullet.sizeRandom);
+                bullet.size = (bullet.size + rand.rand(bullet.sizeRandom))*2;
             }
             else {
                 bullet.x2 +=rand.rand(bullet.sizeRandom);
@@ -203,7 +203,7 @@ public abstract class Bullet implements Serializable,Cloneable {
             bullet.time = time;
             bullet.UnitListCollision = new ArrayList<>();
             if(bullet.TypeShape){
-                bullet.size += rand.rand(bullet.sizeRandom);
+                bullet.size = (bullet.size + rand.rand(bullet.sizeRandom))*2;
             }
             else {
                 bullet.x2 +=rand.rand(bullet.sizeRandom);
@@ -249,7 +249,7 @@ public abstract class Bullet implements Serializable,Cloneable {
             bullet.time = time;
             bullet.UnitListCollision = new ArrayList<>();
             if(bullet.TypeShape){
-                bullet.size += rand.rand(bullet.sizeRandom);
+                bullet.size = (bullet.size + rand.rand(bullet.sizeRandom))*2;
             }
             else {
                 bullet.x2 +=rand.rand(bullet.sizeRandom);

@@ -70,6 +70,8 @@ ShaderList/Grass/Grass.frag
 ShaderList/Grass/Grass.vert
 ShaderList/Lighting/Lighting.frag
 ShaderList/Lighting/Lighting.vert
+ShaderList/Lighting/Vulkan/Lighting.frag
+ShaderList/Lighting/Vulkan/Lighting.vert
 ShaderList/Liquid/Blood.frag
 ShaderList/Liquid/Liquid.frag
 ShaderList/Liquid/Liquid.vert

@@ -1,7 +1,7 @@
 #version 300 es
 precision highp float;
 
-#define MAX_LIGHTS 100
+#define MAX_LIGHTS 160
 
 in vec4 a_position;
 in vec4 a_color;
