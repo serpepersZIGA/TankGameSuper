@@ -1,19 +1,34 @@
 sourceCompatibility = 1.8
+
+// Match gdx-backend-lwjgl3 1.12.0. Native shader compiler for the Windows x64 preview.
+dependencies {
+    implementation "org.lwjgl:lwjgl:3.3.2"
+    implementation "org.lwjgl:lwjgl-opengl:3.3.2"
+    implementation "org.lwjgl:lwjgl-vulkan:3.3.2"
+    implementation "org.lwjgl:lwjgl-shaderc:3.3.2"
+    runtimeOnly "org.lwjgl:lwjgl-shaderc:3.3.2:natives-windows"
+}
+compileJava.options.encoding = 'UTF-8'
 sourceSets.main.java.srcDirs = [ "src/" ]
 sourceSets.main.resources.srcDirs = ["../assets"]
 
 project.ext.mainClassName = "com.mygdx.game.GameStart"
-project.ext.assetsDir = new File("../assets")
+project.ext.assetsDir = rootProject.projectDir
 
 import org.gradle.internal.os.OperatingSystem
 
 tasks.register('run', JavaExec) {
+    args "--renderer=${project.findProperty('renderer') ?: 'opengl'}"
+    if (project.hasProperty('benchmark')) {
+        args '--benchmark'
+        systemProperties System.properties.findAll { k, v -> k.toString().startsWith('bench.') }
+    }
     dependsOn classes
     mainClass = project.mainClassName
     classpath = sourceSets.main.runtimeClasspath
     standardInput = System.in
     workingDir = project.assetsDir
-    ignoreExitValue = true
+    ignoreExitValue = !project.hasProperty('benchmark')
 
     if (OperatingSystem.current() == OperatingSystem.MAC_OS) {
         // Required to run on macOS
