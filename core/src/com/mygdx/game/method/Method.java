@@ -115,7 +115,7 @@ public class Method {
     public static boolean rect_collision(Area area,
                                   Area area2){
         area = (Area) area.clone();
-        area2 = (Area) area2.clone();
+        //area2 = (Area) area2.clone();
         // Вычисление пересечения двух преобразованных прямоугольников
         area.intersect(area2);
 

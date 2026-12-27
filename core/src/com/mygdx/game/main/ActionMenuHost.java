@@ -32,6 +32,9 @@ public class ActionMenuHost extends ActionGame{
     private int i;
     @Override final
     public void action() {
+        try {
+
+
         if(Unit.ai_sost > 0){
             Unit.ai_sost-=TimeGlobal;
             Unit.AIScan = false;}
@@ -84,6 +87,8 @@ public class ActionMenuHost extends ActionGame{
             ActionGameMain = ActionGameH;
             ConfigMenu = 4;
         }
+        ActionGameHost.frameStart.await();
+        ActionGameHost.frameDone.await();
 //            try {
 //                if(timer <= 0) {
 //                    if (Keyboard.LeftMouse) {
@@ -283,9 +288,6 @@ public class ActionMenuHost extends ActionGame{
         WeatherIteration(Batch);
         if(flame_spawn_time <= 0){flame_spawn_time=flame_spawn_time_max;}
         CycleDayNight.WorkTime();
-        try {
-            ActionGameHost.frameStart.await(); // запустить три обновления
-            ActionGameHost.frameDone.await();  // дождаться их завершения
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return;

@@ -45,176 +45,145 @@ public class ActionGameHost extends ActionGame{
     protected static int i;
     @Override final
     public void action() {
-        if(Unit.ai_sost > 0){
-            Unit.ai_sost-=Main.TimeGlobal;
-            Unit.AIScan = false;}
-        else {
-            Squad.SquadCreate();
-            Unit.ai_sost=5;
-//            for (ArrayList<Block> i2:Main.BlockList2D){
-//                for (Block i3:i2){
-//                    i3.render_block = BlockID.get(1);
-//                }
-//            }
-            Unit.AIScan = true;
-        }
-
-        //Unit.yu = 0;
-//        ThreadIterationDebris = new Thread(new IterationDebris());
-//        ThreadIterationBullet = new Thread(new IterationBullet());
-//        ThreadIterationUnit = new Thread(new IterationUnit());
-
-        //executor = Executors.newFixedThreadPool(1);
-        //ThreadAllAddHost();
-        //Future<ArrayList<Bullet>>BulletFutureIteration = executor.submit(BulletThreadIteration);
-        //BulletFutureIteration.get();
-
-
-        //UnitFutureIteration.get();
-        //Future<ArrayList<Unit>>DebrisFutureIteration = executor.submit(DebrisThreadIteration);
-
-        //BulletFutureIteration.get();
-        //DebrisList = DebrisThreadIteration.Debris;
-
-        //DebrisFutureIteration.get();
-
-
-
-
-        //Gdx.gl.glClearColor(0.2f, 0.4f, 0.8f, 1f); // R, G, B, Alpha
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-        RC.method();
-        //if(RC.UnitCamera==null){
-            if(Keyboard.PressW){
-                Main.RC.y += 10;
-            }
-            if(Keyboard.PressS){
-                Main.RC.y -= 10;
-            }
-            if(Keyboard.PressA){
-                Main.RC.x -= 10;
-            }
-            if(Keyboard.PressD){
-                Main.RC.x += 10;
-            }
-            if(Keyboard.ClickEsc){
-                ActionGameMain = ActionMenuHost;
-                ConfigMenu = 4;
-            }
-//            try {
-//                if(timer <= 0) {
-//                    if (Keyboard.LeftMouse) {
-//
-//                        Main.FlameSpawnList.add(new FlameSpawn(Keyboard.MouseX / Zoom + RC.x2,Keyboard.MouseY / Zoom + RC.y2));
-//                        timer = 30;
-//
-//
-
-//                    }
-//                    if (Keyboard.RightMouse) {
-//                        //main.Main.bang_obj.add(new particle.bang(mouse_x,mouse_y,new Color(236,124,38),12));
-//                        Main.LiquidList.add(new Acid(Keyboard.MouseX / Zoom + RC.x2,Keyboard.MouseY / Zoom + RC.y2));
-//                        //main.Main.liquid_obj.add(new particle.acid(mouse_x/1.23,mouse_y/1.23));
-//                        //main.Main.liquid_obj.add(new particle.acid(mouse_x/1.23,mouse_y/1.23));
-//                        //main.Main.liquid_obj.add(new particle.acid(mouse_x/1.23,mouse_y/1.23));
-//
-//                    }
-//                }
-//                else{timer-= 1;}
-//            }
-//            catch(Exception ignored){
-//
-//            }
-        //}
-        //boolean[]mouse_e = new metod.mouse_control().mouse_event();
-        //Main.player_obj.get(1).all_action_client(Main.left_mouse_client, Main.right_mouse_client, Main.mouse_x_client,
-                //Main.mouse_y_client, Main.press_w_client, Main.press_a_client, Main.press_s_client, Main.press_d_client);
-
-
-        if(flame_spawn_time > 0){flame_spawn_time-=1;}
-        Batch.begin();
-        //Render.polyBatch.begin();
-        Main.RC.render_block();
-        RippleIteration(Batch);
-
-        LiquidShader.AcidShaderIteration();
-        //Render.polyBatch.flush();
-
-        FlameShader.FlameShaderIteration();
-        Batch.setShader(LightSystem.shader);
-
-        for(int i = 0;i<ItemList.size();i++){
-            ItemList.get(i).IterationItem();
-        }
-
-        //Render.polyBatch.flush();
-
-        for (Integer ind : Bullet.BulletListInd) {
-            Bullet bullet = BulletList.get(ind);
-            if(bullet.height == 1) {
-                bullet.update();
-            }
-
-        }
-
-
-        for(int i = 0;i< UnitList.size();i++) {
-            Unit unit = UnitList.get(i);
-            if(unit.height == 1) {
-                unit.UpdateUnit();
-                unit.update();
-                for (Unit tower : unit.TowerUnitList){
-                    tower.updateTower();
-                }
-            }
-        }
-        for(int i = 0;i< DebrisList.size();i++){
-            Unit unit = DebrisList.get(i);
-            unit.UpdateUnit();
-        }
-
-        RC.BuildingUpdate();
-        for (Integer ind : Bullet.BulletListInd) {
-            Bullet bullet = BulletList.get(ind);
-            if(bullet.height == 2) {
-                bullet.update();
-            }
-
-        }
-
-
-        for(i = 0;i< UnitList.size();i++) {
-            Unit unit = UnitList.get(i);
-            if(unit.height == 2) {
-                unit.UpdateUnit();
-                unit.update();
-                for (Unit tower : unit.TowerUnitList){
-                    tower.updateTower();
-                }
-            }
-        }
-        shopMain.InventoryIteration();
-        equipmentMain.InventoryIteration();
-        inventoryMain.InventoryIteration();
-        if(InventoryInterface.SlotBuffer != null){
-            InventoryInterface.SlotBuffer.SlotXY();
-            InventoryInterface.SlotBuffer.SlotRender();
-            InventoryInterface.SlotBuffer.SlotPaste();
-        }
-        if(InventoryInterface.WindowName.conf){
-            InventoryInterface.WindowName.RenderWindow();
-        }
-
-        for (i= 0; i< Main.BangList.size(); i++){
-            Main.BangList.get(i).all_action();}
-        //Render.polyBatch.end();
-        Batch.end();
-        WeatherIteration(Batch);
-        if(flame_spawn_time <= 0){flame_spawn_time=flame_spawn_time_max;}
-        CycleDayNight.WorkTime();
         try {
-            frameStart.await();// запустить три обновления
-            frameDone.await();  // дождаться их завершения
+            if(Unit.ai_sost > 0){
+                Unit.ai_sost-=Main.TimeGlobal;
+                Unit.AIScan = false;}
+            else {
+                Squad.SquadCreate();
+                Unit.ai_sost=5;
+    //            for (ArrayList<Block> i2:Main.BlockList2D){
+    //                for (Block i3:i2){
+    //                    i3.render_block = BlockID.get(1);
+    //                }
+    //            }
+                Unit.AIScan = true;
+            }
+
+            //Unit.yu = 0;
+    //        ThreadIterationDebris = new Thread(new IterationDebris());
+    //        ThreadIterationBullet = new Thread(new IterationBullet());
+    //        ThreadIterationUnit = new Thread(new IterationUnit());
+
+            //executor = Executors.newFixedThreadPool(1);
+            //ThreadAllAddHost();
+            //Future<ArrayList<Bullet>>BulletFutureIteration = executor.submit(BulletThreadIteration);
+            //BulletFutureIteration.get();
+
+
+            //UnitFutureIteration.get();
+            //Future<ArrayList<Unit>>DebrisFutureIteration = executor.submit(DebrisThreadIteration);
+
+            //BulletFutureIteration.get();
+            //DebrisList = DebrisThreadIteration.Debris;
+
+            //DebrisFutureIteration.get();
+
+
+
+
+            //Gdx.gl.glClearColor(0.2f, 0.4f, 0.8f, 1f); // R, G, B, Alpha
+            Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+            RC.method();
+            //if(RC.UnitCamera==null){
+                if(Keyboard.PressW){
+                    Main.RC.y += 10;
+                }
+                if(Keyboard.PressS){
+                    Main.RC.y -= 10;
+                }
+                if(Keyboard.PressA){
+                    Main.RC.x -= 10;
+                }
+                if(Keyboard.PressD){
+                    Main.RC.x += 10;
+                }
+                if(Keyboard.ClickEsc){
+                    ActionGameMain = ActionMenuHost;
+                    ConfigMenu = 4;
+                }
+                frameStart.await();// запустить три обновления
+                frameDone.await();  // дождаться их завершения
+
+            if(flame_spawn_time > 0){flame_spawn_time-=1;}
+            Batch.begin();
+            Main.RC.render_block();
+            RippleIteration(Batch);
+
+            LiquidShader.AcidShaderIteration();
+
+            FlameShader.FlameShaderIteration();
+            Batch.setShader(LightSystem.shader);
+
+            for(int i = 0;i<ItemList.size();i++){
+                ItemList.get(i).IterationItem();
+            }
+
+
+            for (Integer ind : Bullet.BulletListInd) {
+                Bullet bullet = BulletList.get(ind);
+                if(bullet.height == 1) {
+                    bullet.update();
+                }
+
+            }
+
+
+            for(int i = 0;i< UnitList.size();i++) {
+                Unit unit = UnitList.get(i);
+                if(unit.height == 1) {
+                    unit.UpdateUnit();
+                    unit.update();
+                    for (Unit tower : unit.TowerUnitList){
+                        tower.updateTower();
+                    }
+                }
+            }
+            for(int i = 0;i< DebrisList.size();i++){
+                Unit unit = DebrisList.get(i);
+                unit.UpdateUnit();
+            }
+
+            RC.BuildingUpdate();
+            for (Integer ind : Bullet.BulletListInd) {
+                Bullet bullet = BulletList.get(ind);
+                if(bullet.height == 2) {
+                    bullet.update();
+                }
+
+            }
+
+
+            for(i = 0;i< UnitList.size();i++) {
+                Unit unit = UnitList.get(i);
+                if(unit.height == 2) {
+                    unit.UpdateUnit();
+                    unit.update();
+                    for (Unit tower : unit.TowerUnitList){
+                        tower.updateTower();
+                    }
+                }
+            }
+            shopMain.InventoryIteration();
+            equipmentMain.InventoryIteration();
+            inventoryMain.InventoryIteration();
+            if(InventoryInterface.SlotBuffer != null){
+                InventoryInterface.SlotBuffer.SlotXY();
+                InventoryInterface.SlotBuffer.SlotRender();
+                InventoryInterface.SlotBuffer.SlotPaste();
+            }
+            if(InventoryInterface.WindowName.conf){
+                InventoryInterface.WindowName.RenderWindow();
+            }
+
+            for (i= 0; i< Main.BangList.size(); i++){
+                Main.BangList.get(i).all_action();}
+            //Render.polyBatch.end();
+            Batch.end();
+            WeatherIteration(Batch);
+            if(flame_spawn_time <= 0){flame_spawn_time=flame_spawn_time_max;}
+            CycleDayNight.WorkTime();
+
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return;
@@ -258,11 +227,9 @@ public class ActionGameHost extends ActionGame{
                     if(bullet.UnitListCollision.get(i2) == unit){
                         bullet.UnitListCollision.remove(i2);
                         break;
-                        //i2-=1;
                     }
                 }
             }
-            //PacketUnit.remove(unit.PackUnit);
             for (int i = 0;i<UnitList.size();i++){
                 Unit unit2 = UnitList.get(i);
                 for (int i2 = 0;i2<unit2.UnitListCollision.size();i2++){
@@ -342,13 +309,11 @@ public class ActionGameHost extends ActionGame{
             DebrisList.remove(unit);
         }
         ClearDebrisList.clear();
-        //System.out.println(RespawnList.size());
         for(int i = 0;i<RespawnList.size();i++){
             Object[] obj = RespawnList.get(i);
             time = (float)obj[3];
             time -= TimeGlobal;
             obj[3] = time;
-            //System.out.println(time+" time");
             if(time <0){
                 MapObject.SpawnPlayer((String) obj[2]
                         ,(boolean)obj[0]
@@ -401,20 +366,7 @@ public class ActionGameHost extends ActionGame{
             Main.unitConf = false;
 
         }
-//        if(PacketServer.InventoryConf){
-//            PacketUnitUpdate pack = new PacketUnitUpdate();
-//            pack.inventory = new ArrayList<>();
-//            pack.equipment = new ArrayList<>();
-//            pack.ConfInventory = true;
-//            for (Unit unit : UnitList){
-//                pack.inventory.add(unit.inventory.inventoryStr);
-//                pack.equipment.add(unit.equipment.inventoryStr);
-//            }
-//            PacketServer.player = PacketUnit;
-//            pack.packServer = PacketServer;
-//            Server.sendToAllTCP(pack);
-//        }
-        //PacketServer.Money = new int[5];
+
         for(int i = 0;i<TeamGlobal.size();i++) {
             PacketServer.Money.add(TeamGlobal.get((byte) i));
         }
@@ -542,7 +494,6 @@ public class ActionGameHost extends ActionGame{
         for (Unit Tower : unit.TrackUnitList){
             packTower = pack.TowerList2.get(i);
             packTower.reloadTower = Tower.green_len_reload;
-            //System.out.println(packTower.reloadTower);
             packTower.rotationTower = Tower.rotation_tower;
             TowerPackInit(packTower,Tower);
             i++;
@@ -571,11 +522,6 @@ public class ActionGameHost extends ActionGame{
         pack.y = unit.y;
         pack.rotation = unit.rotation_corpus;
     }
-//    protected static class IterationDebris implements Runnable{
-//        public void run() {
-//
-//        }
-//    }
     protected static class IterationBullet implements Runnable {
         public void run() {
 
@@ -584,14 +530,6 @@ public class ActionGameHost extends ActionGame{
                 bullet.all_action();
 
             }
-
-//            for (int i = 0; i < BulletList.size(); i++) {
-//                Bullet bullet = BulletList.get(i);
-//                    //synchronized (bullet) {
-//                        bullet.all_action();
-//                    //}
-//
-//            }
         }
     }
     protected static class IterationUnit implements Runnable {
