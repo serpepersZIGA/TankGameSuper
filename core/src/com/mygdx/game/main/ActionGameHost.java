@@ -306,6 +306,7 @@ public class ActionGameHost extends ActionGame{
                     }
                 }
             }
+            PacketDebris.remove(unit.PackDebris);
             DebrisList.remove(unit);
         }
         ClearDebrisList.clear();
@@ -379,7 +380,7 @@ public class ActionGameHost extends ActionGame{
         ItemObject.ConfSentPackItem = false;
         ItemPackList.clear();
         PacketServer.Money.clear();
-        PacketDebris.clear();
+        //PacketDebris.clear();
         PacketBull.clear();
         PacketBuilding.clear();
     }
@@ -390,6 +391,7 @@ public class ActionGameHost extends ActionGame{
         running = true;
         frameStart = new CyclicBarrier(3);
         frameDone  = new CyclicBarrier(3);
+
         BulletThread = new Thread(() -> worker(new IterationBullet()), "bullets");
         UnitThread = new Thread(() -> worker(new IterationUnit()), "units");
         BulletThread.start();
@@ -480,6 +482,12 @@ public class ActionGameHost extends ActionGame{
             i++;
         }
     }
+    public static void PacketDebrisUpdate(Unit unit){
+        unit.PackDebris.UnitID = unit.ID;
+        unit.PackDebris.x = unit.x;
+        unit.PackDebris.y = unit.y;
+        unit.PackDebris.rotation = unit.rotation_corpus;
+    }
     private static void TowerPackInit2(TowerPack pack,Unit unit){
         int i = 0;
         TowerPack packTower;
@@ -514,13 +522,13 @@ public class ActionGameHost extends ActionGame{
             pack.TowerList2.add(TowerPacket);
         }
     }
-    public static void packet_debris_server(Unit unit,int i){
-        PacketDebris.add(new DebrisPacket());
-        DebrisPacket pack = PacketDebris.get(i);
+    public static DebrisPacket packet_debris_server(Unit unit){
+        DebrisPacket pack = new DebrisPacket();
         pack.UnitID = unit.ID;
         pack.x = unit.x;
         pack.y = unit.y;
         pack.rotation = unit.rotation_corpus;
+        return pack;
     }
     protected static class IterationBullet implements Runnable {
         public void run() {
@@ -563,9 +571,10 @@ public class ActionGameHost extends ActionGame{
 
             for (int i = 0; i < DebrisList.size(); i++) {
                 Unit debris = DebrisList.get(i);
+                PacketDebrisUpdate(debris);
                 //synchronized (debris) {
                 debris.XYMapCordDebris();
-                packet_debris_server(debris, i);
+                //packet_debris_server(debris, i);
                 debris.all_action();
                 debris.corpus_corpus(Main.UnitList);
                 //}

@@ -2,6 +2,7 @@ package com.mygdx.game.unit;
 
 import com.mygdx.game.FunctionalComponent.FunctionalList;
 import com.mygdx.game.FunctionalComponent.FunctionalUnit.FunctionalComponentUnitRegister;
+import com.mygdx.game.Network.DebrisPacket;
 import com.mygdx.game.method.RenderMethod;
 import com.mygdx.game.unit.CollisionUnit.TypeCollision;
 import com.mygdx.game.unit.moduleUnit.*;
@@ -9,8 +10,10 @@ import com.mygdx.game.unit.moduleUnit.*;
 import java.util.ArrayList;
 
 import static Data.DataImage.TextureAtl;
+import static com.mygdx.game.main.ActionGameHost.packet_debris_server;
 import static com.mygdx.game.main.Main.DebrisList;
 import static com.mygdx.game.main.Main.EventData;
+import static com.mygdx.game.unit.TransportRegister.PacketDebris;
 
 public class UnitPattern extends Unit {
     public UnitPattern(String str,Corpus corpus, Engine engine, ArrayList<Cannon> cannon, int[][]TowerXY,ClassUnit classUnit,int medic_help,int Height){
@@ -73,6 +76,31 @@ public class UnitPattern extends Unit {
     }
     public UnitPattern(Corpus corpus,String str,float x,float y,float rotation,float speed,int Height,
                        float SpeedInertionX,float SpeedInertionY,int Mass){
+        super(corpus,x,y,rotation,speed,Height);
+        corpus.functional = new FunctionalList();
+
+        corpus.functional.Add(FunctionalComponentUnitRegister.MoveDebris);
+        corpus.functional.Add(FunctionalComponentUnitRegister.BuildCollision);
+
+        this.EventClear = EventData.eventDeadDebris;
+        this.SpeedMaxInertionX = SpeedInertionX;
+        this.SpeedMaxInertionY = SpeedInertionY;
+        this.Mass = Mass;
+        this.Acceleration = 0.025f;
+        this.TrackUnitList = new ArrayList<>();
+        this.TowerUnitList = new ArrayList<>();
+        this.corpus_width_2 = corpus.corpus_width_2;
+        this.corpus_height_2 = corpus.corpus_height_2;
+        ID = str;
+        this.UnitListCollision = new ArrayList<>();
+        corpus.CorpusLoad(this);
+        data();
+        this.PackDebris = packet_debris_server(this);
+        PacketDebris.add(this.PackDebris);
+
+    }
+    public UnitPattern(Corpus corpus,String str,float x,float y,float rotation,float speed,int Height,
+                       float SpeedInertionX,float SpeedInertionY,int Mass,int u){
         super(corpus,x,y,rotation,speed,Height);
         corpus.functional = new FunctionalList();
 

@@ -178,21 +178,35 @@ public class ClientMain extends Listener {
             i = 0;
 
             if(DebrisList.size() == PacketDebris.size()) {
-                for (Unit debris : DebrisList) {
-                    debris_data(debris);
-                    i++;
+                for (int i = 0;i<DebrisList.size();i++) {
+                    DebrisPacket packet = PacketDebris.get(i);
+                    Unit debris = DebrisList.get(i);
+                    if (Objects.equals(packet.UnitID, debris.ID)) {
+                        debris_data(debris);
+                        i++;
+                    }
+                    else {
+                        DebrisList.clear();
+                        for (int i2 = 0;i2<PacketDebris.size();i2++) {
+                            DebrisPacket packetDebris = PacketDebris.get(i2);
+                            Main_client.debris_create(packetDebris);
+                            Main_client.debris_data_add(packetDebris);
+                        }
+                        KeyboardObj.ZoomConstTransport();
+                        PacketServer.debrisConf = false;
+                    }
                 }
             }
             else {
                 DebrisList.clear();
-                for (DebrisPacket packetDebris : PacketDebris) {
+                for (int i = 0;i<PacketDebris.size();i++) {
+                    DebrisPacket packetDebris = PacketDebris.get(i);
                     Main_client.debris_create(packetDebris);
                     Main_client.debris_data_add(packetDebris);
                 }
                 KeyboardObj.ZoomConstTransport();
                 PacketServer.debrisConf = false;
             }
-            //ActionGameClient.PackUpdateUnit();
             SoundPack.addAll(((PacketServer) p).sound);
 
 
@@ -269,10 +283,12 @@ public class ClientMain extends Listener {
 //                finally {
 //                    R_LOCK.unlock();
 //                }
+
                     InventoryClientAdd = inventoryClient;
                     EquipmentClientAdd = equipmentClient;
                     ClientClearUnitConf = true;
                     ClientAddUnitList = packetUnitUpdate.packServer.player;
+                    //ClientAddDebrisList = packetUnitUpdate.packServer.debris;
                 }
 //            if(packetUnitUpdate.ConfDebris){
 //                DebrisList.clear();
@@ -492,6 +508,7 @@ public class ClientMain extends Listener {
     }
 
     public void debris_data_add(DebrisPacket packet) {
+       // Unit unit = Unit.IDList.get(packet.UnitID);
         Unit debris = DebrisList.get(DebrisList.size()- 1);
         debris.ID = packet.UnitID;
         debris.x = packet.x;
@@ -528,7 +545,7 @@ public class ClientMain extends Listener {
     public void debris_create(DebrisPacket debris){
         Unit unit = Unit.IDList.get(debris.UnitID);
         DebrisList.add(new UnitPattern(unit.CorpusUnit, debris.UnitID,debris.x,debris.y,debris.rotation,
-                0,1,0,0,0));
+                0,1,0,0,0,0));
     }
 
     public void UnitCreate(ArrayList<TransportPacket>PacketUnit) {

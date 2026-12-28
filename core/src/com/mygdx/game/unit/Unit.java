@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.mygdx.game.Event.EventGame;
 import com.mygdx.game.Inventory.*;
 import com.mygdx.game.Inventory.Equipment.EquipmentInterface;
+import com.mygdx.game.Network.DebrisPacket;
 import com.mygdx.game.Network.TransportPacket;
 import com.mygdx.game.Sound.SoundPlay;
 import com.mygdx.game.Network.BullPacket;
@@ -49,6 +50,8 @@ public abstract class Unit implements Cloneable{
     public TypeCollision collision = TypeCollision.rect;
     public UnitType TypeUnit;
     public TransportPacket PackUnit;
+
+    public DebrisPacket PackDebris;
     public int[][]TowerXY,TrackXY;
     public int SizeBullet,TimeBullet,TimeBulletRand,ReloadBetweenShots,ReloadShots,
     QuantityShots,QuantityShotsTotal;

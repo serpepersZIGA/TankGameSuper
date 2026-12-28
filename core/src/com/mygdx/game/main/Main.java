@@ -11,10 +11,7 @@ import com.mygdx.game.Inventory.*;
 import com.mygdx.game.Inventory.Equipment.EquipmentInterface;
 import com.mygdx.game.Inventory.Shop.ShopInterface;
 import com.mygdx.game.MapFunction.MapScan;
-import com.mygdx.game.Network.PacketServer;
-import com.mygdx.game.Network.PacketBuildingServer;
-import com.mygdx.game.Network.Packet_client;
-import com.mygdx.game.Network.TransportPacket;
+import com.mygdx.game.Network.*;
 import com.mygdx.game.Parsing.*;
 import com.mygdx.game.Shader.LightingMainSystem;
 import com.mygdx.game.Sound.SoundRegister;
@@ -57,6 +54,9 @@ import static com.mygdx.game.FunctionalComponent.FunctionalBuilding.FunctionalCo
 import static com.mygdx.game.MapFunction.MapScan.MapSize;
 import static com.mygdx.game.Shader.FlameShader.FlameShaderAdd;
 import static com.mygdx.game.Shader.LiquidShader.LiquidShaderAdd;
+import static com.mygdx.game.main.ActionGame.ActionGameCl;
+import static com.mygdx.game.main.ActionGame.ActionGameH;
+import static com.mygdx.game.main.ServerMain.nConnect;
 import static com.mygdx.game.method.Keyboard.ClickEsc;
 import static com.mygdx.game.method.Keyboard.ZoomMin;
 import static com.mygdx.game.unit.SpawnPlayer.PlayerSpawnListData.PlayerSpawnCannonVoid;
@@ -425,6 +425,7 @@ public class Main extends ApplicationAdapter {
 		font.dispose();
 		font2.dispose();
 		if(ServerMain.Server != null) {
+			ActionGameH.stopWorkers();
 			try {
 				ServerMain.Server.dispose();
 			} catch (IOException e) {
@@ -432,6 +433,7 @@ public class Main extends ApplicationAdapter {
 			}
 		}
 		if(ClientMain.Client != null) {
+			ActionGameCl.stopWorkers();
 			try {
 				ClientMain.Client.dispose();
 			} catch (IOException e) {
