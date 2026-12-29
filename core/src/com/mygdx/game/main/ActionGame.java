@@ -9,6 +9,7 @@ import static com.mygdx.game.main.Main.BulletList;
 import static com.mygdx.game.main.Main.UnitList;
 
 public class ActionGame {
+    protected static final long FRAME_TIMEOUT_MS = 25000L;
     public static ActionGame ActionGameH = new ActionGameHost();
     public static ActionGame ActionGameCl = new ActionGameClient();
     public static ActionGame ActionMenu = new ActionMenu();
@@ -26,6 +27,9 @@ public class ActionGame {
 
     }
     public void stopWorkers() {
+
+    }
+    public void onFrameFailure(String reason) {
 
     }
 }

@@ -10,7 +10,7 @@ import java.util.ArrayList;
 public class TransportRegister {
     public static ArrayList<TransportPacket> PacketUnit = new ArrayList<>();
     public static PacketUnitUpdate packetUnitUpdate = new PacketUnitUpdate();
-    public static ArrayList<DebrisPacket> PacketDebris = new ArrayList<>();
+    public static volatile  ArrayList<DebrisPacket> PacketDebris = new ArrayList<>();
     public static Unit TrackRemountT1, TrackSoldatT1, Helicopter_t1
             ,PlayerCannonFlameA1,PlayerCannonFlameA2,PlayerCannonMortarA1,PlayerCannonMachineGunA1,
             PlayerCannonAcidA1,

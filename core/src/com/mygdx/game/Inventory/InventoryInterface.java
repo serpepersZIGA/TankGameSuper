@@ -1,5 +1,6 @@
 package com.mygdx.game.Inventory;
 
+import Data.DataImage;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.mygdx.game.Event.EventGame;
@@ -19,13 +20,14 @@ public class InventoryInterface {
     public int XCol,YCol,XColUs,YColUs,XCol2,YCol2;
     public int XInterface,YInterface,WidthWindow,HeightWindow,x,y;
     public static int XSlots = 85,YSlots = 85,Table = 50;
-    public String frame = "frameSlot";
+    public static String frame = "frameSlot";
     public String TableTxT = "frameSlot";
     public int XTable,YTable;
-    public String frameInventory = "InventoryBackground";
+    public static String frameInventory = "InventoryBackground";
     public Slot[][]SlotInventory;
     public static SlotBuffer SlotBuffer;
     public static Slot slotBuf;
+    public static Sprite frameImage,frameInventoryImage;
     public Inventory inventory;
     public static byte Team;
     public static WindowName WindowName = new WindowName();
@@ -35,6 +37,8 @@ public class InventoryInterface {
         YInterface = inventory.InventorySlots[0].length;
         this.inventory = inventory;
         SlotInventory = new Slot[XInterface][YInterface];
+        frameImage = DataImage.getSprite(frame);
+        frameInventoryImage = DataImage.getSprite(frameInventory);
         this.x = 200;this.y = 200;
         TableTxT = "Inventory";
         //XSlots = 60;
@@ -96,14 +100,14 @@ public class InventoryInterface {
             int ix = 0;
             int iy = 0;
             RenderMethod.transorm_img(this.x, this.y, this.WidthWindow, this.HeightWindow,
-                    TextureAtl.createSprite(frameInventory));
+                    frameInventoryImage);
             for (Slot[] slotX : SlotInventory) {
                 for (Slot slot : slotX) {
                     RenderMethod.transorm_img(slot.x+x, slot.y+y, slot.width,
-                            slot.height, TextureAtl.createSprite(frame));
+                            slot.height, frameImage);
                     if(inventory.InventorySlots[ix][iy] != null & slotBuf !=slot) {
                         RenderMethod.transorm_img(slot.x + x, slot.y + y, slot.width, slot.height,
-                                TextureAtl.createSprite(inventory.InventorySlots[ix][iy].image));
+                                inventory.InventorySlots[ix][iy].ImageItem);
                     }
                     if(slot.item != null) {
                         WindowName.MouseCursorHover(slot.x + this.x, slot.y + this.y, slot);
@@ -133,14 +137,14 @@ public class InventoryInterface {
             int ix = 0;
             int iy = 0;
             RenderMethod.transorm_img(this.x, this.y, this.WidthWindow,
-                    this.HeightWindow, TextureAtl.createSprite(frameInventory));
+                    this.HeightWindow,frameInventoryImage);
             for (Slot[] slotX : SlotInventory) {
                 for (Slot slot : slotX) {
                     RenderMethod.transorm_img(slot.x+x, slot.y+y, slot.width, slot.height,
-                            TextureAtl.createSprite(frame));
+                            frameImage);
                     if(inventory.InventorySlots[ix][iy] != null & slotBuf !=slot) {
                         RenderMethod.transorm_img(slot.x + x, slot.y + y,
-                                slot.width, slot.height, TextureAtl.createSprite(inventory.InventorySlots[ix][iy].image));
+                                slot.width, slot.height,inventory.InventorySlots[ix][iy].ImageItem);
                     }
                     if(slot.item != null) {
                         WindowName.MouseCursorHover(slot.x + this.x, slot.y + this.y, slot);

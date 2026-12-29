@@ -12,6 +12,8 @@ import com.mygdx.game.unit.Squad;
 import com.mygdx.game.unit.Unit;
 
 import java.util.concurrent.BrokenBarrierException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import static com.mygdx.game.Inventory.ItemObject.ItemList;
 import static com.mygdx.game.MenuInterface.button.ButtonTank.TankChoice.TankChoiceList;
@@ -65,11 +67,10 @@ public class ActionMenuHost extends ActionGame{
         //DebrisFutureIteration.get();
 
 
-
-
         //Gdx.gl.glClearColor(0.2f, 0.4f, 0.8f, 1f); // R, G, B, Alpha
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
         RC.method();
+        ActionGameHost.frameStart.await(FRAME_TIMEOUT_MS, TimeUnit.MILLISECONDS);
         //if(RC.UnitCamera==null){
         if(Keyboard.PressW){
             Main.RC.y += 10;
@@ -87,8 +88,6 @@ public class ActionMenuHost extends ActionGame{
             ActionGameMain = ActionGameH;
             ConfigMenu = 4;
         }
-        ActionGameHost.frameStart.await();
-        ActionGameHost.frameDone.await();
 //            try {
 //                if(timer <= 0) {
 //                    if (Keyboard.LeftMouse) {
@@ -288,10 +287,17 @@ public class ActionMenuHost extends ActionGame{
         WeatherIteration(Batch);
         if(flame_spawn_time <= 0){flame_spawn_time=flame_spawn_time_max;}
         CycleDayNight.WorkTime();
+            ActionGameHost.frameDone.await(FRAME_TIMEOUT_MS, TimeUnit.MILLISECONDS);
+
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+            ActionGameH.onFrameFailure("interrupted");
+            return;
+        } catch (TimeoutException e) {
+            ActionGameH.onFrameFailure("main await timeout");
             return;
         } catch (BrokenBarrierException e) {
+            ActionGameH.onFrameFailure("barrier broken");
             return;
         }
         ActionGameHost.server_packet();

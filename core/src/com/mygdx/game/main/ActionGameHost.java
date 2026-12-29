@@ -19,9 +19,13 @@ import com.mygdx.game.unit.Squad;
 import com.mygdx.game.unit.Unit;
 import com.mygdx.game.Network.TransportPacket;
 
+
+
 import java.util.ArrayList;
 import java.util.concurrent.BrokenBarrierException;
 import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import static com.mygdx.game.Inventory.ItemObject.ItemList;
 
@@ -81,10 +85,9 @@ public class ActionGameHost extends ActionGame{
 
 
 
-
-            //Gdx.gl.glClearColor(0.2f, 0.4f, 0.8f, 1f); // R, G, B, Alpha
             Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
             RC.method();
+            frameStart.await(FRAME_TIMEOUT_MS, TimeUnit.MILLISECONDS);
             //if(RC.UnitCamera==null){
                 if(Keyboard.PressW){
                     Main.RC.y += 10;
@@ -102,8 +105,6 @@ public class ActionGameHost extends ActionGame{
                     ActionGameMain = ActionMenuHost;
                     ConfigMenu = 4;
                 }
-                frameStart.await();// запустить три обновления
-                frameDone.await();  // дождаться их завершения
 
             if(flame_spawn_time > 0){flame_spawn_time-=1;}
             Batch.begin();
@@ -183,16 +184,28 @@ public class ActionGameHost extends ActionGame{
             WeatherIteration(Batch);
             if(flame_spawn_time <= 0){flame_spawn_time=flame_spawn_time_max;}
             CycleDayNight.WorkTime();
-
+            frameDone.await(FRAME_TIMEOUT_MS, TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+            onFrameFailure("interrupted");
+            return;
+        } catch (TimeoutException e) {
+            onFrameFailure("main await timeout");
             return;
         } catch (BrokenBarrierException e) {
+            onFrameFailure("barrier broken");
             return;
         }
         server_packet();
         LightSystem.begin(Batch);
 
+    }
+    public void onFrameFailure(String reason) {
+        System.err.println("ActionGameHost: " + reason);
+        running = false;
+        stopWorkers();
+        ActionGameMain = ActionMenuHost;    // для клиента: ActionMenuClient
+        ConfigMenu = 4;
     }
     private static float time;
     protected static void server_packet() {
@@ -384,8 +397,8 @@ public class ActionGameHost extends ActionGame{
         PacketBull.clear();
         PacketBuilding.clear();
     }
-    public static CyclicBarrier frameStart;
-    public static CyclicBarrier frameDone ;
+    public static volatile CyclicBarrier frameStart;
+    public static volatile CyclicBarrier frameDone;
     public volatile boolean running = true;
     public void startWorkers() {
         running = true;
@@ -401,34 +414,56 @@ public class ActionGameHost extends ActionGame{
     public void stopWorkers() {
         running = false;
 
-        if (BulletThread != null)BulletThread.interrupt();
-        if (UnitThread != null)UnitThread.interrupt();
+        if (BulletThread != null) BulletThread.interrupt();
+        if (UnitThread != null)  UnitThread.interrupt();
 
         try {
-            if (BulletThread != null)BulletThread.join();
-            if (UnitThread != null)UnitThread.join();
+            if (BulletThread != null) BulletThread.join(1000);
+            if (UnitThread != null)  UnitThread.join(1000);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
-        frameStart.reset();
-        frameDone.reset();
+
+        // пересоздаём — reset() мог кинуть BrokenBarrierException в поток,
+        // который ещё не успел выйти из await (если join не дождался).
+        frameStart = new CyclicBarrier(3);
+        frameDone  = new CyclicBarrier(3);
     }
 
     private void worker(Runnable update) {
         while (running) {
             try {
-                frameStart.await(); // ждать начала кадра
+                frameStart.await(FRAME_TIMEOUT_MS, TimeUnit.MILLISECONDS);
                 if (!running) return;
 
-                update.run();       // один проход обновления
-                frameDone.await();  // сообщить, что обновление завершено
+                update.run();
+
+                frameDone.await(FRAME_TIMEOUT_MS, TimeUnit.MILLISECONDS);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 return;
             } catch (BrokenBarrierException e) {
                 return;
+            } catch (TimeoutException e) {
+                System.err.println(Thread.currentThread().getName() + ": await timeout");
+                breakBarrier();
+                return;
+            } catch (Throwable t) {
+                System.err.println(Thread.currentThread().getName() + ": worker crashed");
+                t.printStackTrace();
+                breakBarrier();
+                return;
             }
         }
+    }
+
+    private void breakBarrier() {
+        running = false;
+        // reset() бросает BrokenBarrierException во все потоки, ждущие на этом барьере —
+        // это будит main и второго воркера. После reset() барьер снова работоспособен,
+        // но мы уже выходим из игры — это не страшно.
+        try { frameStart.reset(); } catch (Throwable ignored) {}
+        try { frameDone.reset(); }  catch (Throwable ignored) {}
     }
     public static TransportPacket packet_player_server(Unit unit){
         TransportPacket pack = new TransportPacket();

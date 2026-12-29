@@ -266,6 +266,6 @@ public class SlotBuffer {
         Client.sendTCP(event);
     }
     public void SlotRender() {
-        RenderMethod.transorm_img(this.x, this.y, this.width, this.height,TextureAtl.createSprite(item.image));
+        RenderMethod.transorm_img(this.x, this.y, this.width, this.height,item.ImageItem);
     }
 }

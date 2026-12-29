@@ -43,7 +43,7 @@ public class ItemObject{
     }
     public void IterationItem(){
         CenterRender();
-        RenderMethod.transorm_img(x_rend,y_rend,widthRender,heightRender, TextureAtl.createSprite(item.image));
+        RenderMethod.transorm_img(x_rend,y_rend,widthRender,heightRender, item.ImageItem);
         Press();
 //        ItemPacket pack = new ItemPacket();
 //        pack.ID = item.ID;
@@ -53,7 +53,7 @@ public class ItemObject{
     }
     public void IterationItemClient(){
         CenterRender();
-        RenderMethod.transorm_img(x_rend,y_rend,widthRender,heightRender,TextureAtl.createSprite(item.image));
+        RenderMethod.transorm_img(x_rend,y_rend,widthRender,heightRender,item.ImageItem);
         //Press();
 
 

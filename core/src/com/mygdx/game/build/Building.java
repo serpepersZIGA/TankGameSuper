@@ -1,5 +1,6 @@
 package com.mygdx.game.build;
 import Content.Particle.FlameParticle;
+import Data.DataImage;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
@@ -64,7 +65,7 @@ public class Building implements Serializable,Cloneable {
 
         //RenderBuilding = Main.BuildingRegister.Update_big_build_wood1;
         this.build_image = Asset;
-        Image = TextureAtl.createSprite(build_image);
+        Image = DataImage.getSprite(build_image);
         this.ID = ID;
         ConstructBuilding = Struct;
     }

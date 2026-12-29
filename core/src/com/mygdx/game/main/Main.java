@@ -229,13 +229,13 @@ public class Main extends ApplicationAdapter {
 		//System.out.println(WidthBlockDivided+" sss");
 //		Unit.time_max_sound_motor = 20;Unit.time_sound_motor = Unit.time_max_sound_motor;
 		Unit.range_see=2000;Unit.range_see_2 = (int)(Unit.range_see*1.5);
+		ContentImage = new DataImage();
 		RegisterFunctionalComponent = new FunctionalComponentUnitRegister();
 		FunctionalComponentBulletRegister.FunctionalComponentBulletRegisters();
 		UpdateRegister.UpdateBulletRegisterCreate();
 		LightSystem = new LightingMainSystem();
 		LightSystem.setAmbientColor(new Color(0,0,0,1f));
 		ContentSound = new DataSound();
-		ContentImage = new DataImage();
 		ParsBlock.Pars();
 		SoundRegister.SoundAdd();
 		FunctionalComponentBuildingRegisters();
@@ -408,6 +408,7 @@ public class Main extends ApplicationAdapter {
 	@Override final
 	public void dispose () {
 		ContentSound.dispose();
+		DataImage.dispose();
 		BlockList2D.clear();
 		BuildingList.clear();
 		FlameList.clear();

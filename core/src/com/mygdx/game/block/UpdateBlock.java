@@ -1,5 +1,6 @@
 package com.mygdx.game.block;
 
+import Data.DataImage;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.mygdx.game.main.Main;
 import com.mygdx.game.method.RenderMethod;
@@ -18,7 +19,7 @@ public class UpdateBlock {
 
     }
     public UpdateBlock(String img,int ind,boolean GrassGrow,String ID,float SpeedMod){
-        this.img = TextureAtl.createSprite(img);
+        this.img = DataImage.getSprite(img);
         this.ind = ind;
         this.ID = ID;
         this.GrassGrow = GrassGrow;

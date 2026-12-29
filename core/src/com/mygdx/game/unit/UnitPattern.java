@@ -1,5 +1,6 @@
 package com.mygdx.game.unit;
 
+import Data.DataImage;
 import com.mygdx.game.FunctionalComponent.FunctionalList;
 import com.mygdx.game.FunctionalComponent.FunctionalUnit.FunctionalComponentUnitRegister;
 import com.mygdx.game.Network.DebrisPacket;
@@ -40,7 +41,7 @@ public class UnitPattern extends Unit {
         this.collision = TypeCollision.rect;
         this.CorpusUnit.CorpusLoad(this);
         this.EngineUnit.EngineLoad(this);
-        CorpusImage = TextureAtl.createSprite(this.corpus_img);
+        CorpusImage = DataImage.getSprite(this.corpus_img);
         ID = str;
         data();
         IDList.put(str,this);
@@ -62,7 +63,7 @@ public class UnitPattern extends Unit {
 //        }
         data_tower();
         cannon.CannonAddInit(this);
-        CorpusImage = TextureAtl.createSprite(this.tower_img);
+        CorpusImage = DataImage.getSprite(this.tower_img);
 
     }
     public UnitPattern(Track track, Unit unit){
@@ -75,7 +76,7 @@ public class UnitPattern extends Unit {
 
     }
     public UnitPattern(Corpus corpus,String str,float x,float y,float rotation,float speed,int Height,
-                       float SpeedInertionX,float SpeedInertionY,int Mass){
+                       float SpeedInertionX,float SpeedInertionY,int Mass,boolean u){
         super(corpus,x,y,rotation,speed,Height);
         corpus.functional = new FunctionalList();
 
@@ -95,31 +96,10 @@ public class UnitPattern extends Unit {
         this.UnitListCollision = new ArrayList<>();
         corpus.CorpusLoad(this);
         data();
-        this.PackDebris = packet_debris_server(this);
-        PacketDebris.add(this.PackDebris);
-
-    }
-    public UnitPattern(Corpus corpus,String str,float x,float y,float rotation,float speed,int Height,
-                       float SpeedInertionX,float SpeedInertionY,int Mass,int u){
-        super(corpus,x,y,rotation,speed,Height);
-        corpus.functional = new FunctionalList();
-
-        corpus.functional.Add(FunctionalComponentUnitRegister.MoveDebris);
-        corpus.functional.Add(FunctionalComponentUnitRegister.BuildCollision);
-
-        this.EventClear = EventData.eventDeadDebris;
-        this.SpeedMaxInertionX = SpeedInertionX;
-        this.SpeedMaxInertionY = SpeedInertionY;
-        this.Mass = Mass;
-        this.Acceleration = 0.025f;
-        this.TrackUnitList = new ArrayList<>();
-        this.TowerUnitList = new ArrayList<>();
-        this.corpus_width_2 = corpus.corpus_width_2;
-        this.corpus_height_2 = corpus.corpus_height_2;
-        ID = str;
-        this.UnitListCollision = new ArrayList<>();
-        corpus.CorpusLoad(this);
-        data();
+        if(u) {
+            this.PackDebris = packet_debris_server(this);
+            PacketDebris.add(this.PackDebris);
+        }
 
     }
     public UnitPattern(String str, Soldat soldat){
@@ -129,7 +109,7 @@ public class UnitPattern extends Unit {
         TowerUnitList = new ArrayList<>();
         ID = str;
         dataSoldat();
-        CorpusImage = TextureAtl.createSprite(this.corpus_img);
+        CorpusImage = DataImage.getSprite(this.corpus_img);
         IDList.put(str,this);
     }
     @Override final
@@ -149,37 +129,26 @@ public class UnitPattern extends Unit {
         super.all_action_client_2();
     }
     public void UpdateUnit(){
-        center_render();
+        //center_render();
         for(Unit Tower : TrackUnitList){
-            Tower.x = x;
-            Tower.y = y;
-            Tower.rotation_corpus = rotation_corpus;
             Tower.UpdateTrack(Tower.speed);
         }
+        //center_render();
         RenderMethod.transorm_img(this.x_rend,this.y_rend,this.corpus_width_zoom,this.corpus_height_zoom
                 ,this.rotation_corpus,CorpusImage,const_x_corpus,const_y_corpus);
         for(Unit Tower : TowerUnitList){
-            Tower.x = x;
-            Tower.y = y;
-            Tower.rotation_corpus = rotation_corpus;
             TowerAction(Tower,Tower.rotation_tower);
         }
     }
     @Override final
     public void UpdateUnitMenu(){
-        center_render();
         for(Unit Tower : TrackUnitList){
-            Tower.x = x;
-            Tower.y = y;
-            Tower.rotation_corpus = rotation_corpus;
             Tower.UpdateTrack();
         }
+        //center_render();
         RenderMethod.transorm_img(this.x_rend,this.y_rend,this.corpus_width_zoom,this.corpus_height_zoom
                 ,this.rotation_corpus,CorpusImage,const_x_corpus,const_y_corpus);
         for(Unit Tower : TowerUnitList){
-            Tower.x = x;
-            Tower.y = y;
-            Tower.rotation_corpus = rotation_corpus;
             TowerAction(Tower,Tower.rotation_tower);
         }
     }
@@ -202,7 +171,7 @@ public class UnitPattern extends Unit {
     public void UpdateTower(){
         //this.x = tower_x;
         //this.y = tower_y;
-        center_renderTower();
+        //center_renderTower();
         RenderMethod.transorm_img(this.x_tower_rend,this.y_tower_rend,this.width_tower_zoom,this.height_tower_zoom
                 ,this.rotation_tower,CorpusImage,const_x_tower,const_y_tower
         );
@@ -210,36 +179,36 @@ public class UnitPattern extends Unit {
     public void UpdateTrack(float speed){
         //this.x = tower_x;
         //this.y = tower_y;
-        TowerXY2();
-        center_renderTower();
+        //TowerXY2();
+        //center_renderTower();
         animator.render(x_tower_rend,y_tower_rend,this.width_tower_zoom,this.height_tower_zoom,
                 this.const_x_tower,this.const_y_tower,this.rotation_corpus,speed);
     }
     public void UpdateTrack(){
         //this.x = tower_x;
         //this.y = tower_y;
-        TowerXY2();
-        center_renderTower();
+        //TowerXY2();
+        //center_renderTower();
         animator.render(x_tower_rend,y_tower_rend,this.width_tower_zoom,this.height_tower_zoom,
                 this.const_x_tower,this.const_y_tower,this.rotation_corpus,0);
     }
     private void TowerAction(Unit unit,float rotation){
-        unit.TowerXY2();
+        //unit.TowerXY2();
         for(Unit Tower : unit.TrackUnitList){
-            Tower.x = unit.tower_x-unit.ConstTowerCenterX;
-            Tower.y = unit.tower_y-unit.ConstTowerCenterY;
-            Tower.rotation_corpus = rotation;
+//            Tower.x = unit.tower_x-unit.ConstTowerCenterX;
+//            Tower.y = unit.tower_y-unit.ConstTowerCenterY;
+//            Tower.rotation_corpus = rotation;
             TowerAction(Tower,Tower.rotation_tower);
         }
         //System.out.println(unit.ConstTowerCenterX+"  "+unit.ConstTowerCenterY);
         unit.UpdateTower();
         for(Unit Tower : unit.TowerUnitList){
-            Tower.x = unit.tower_x-unit.ConstTowerCenterX;                 //9,68
-            Tower.y = unit.tower_y-unit.ConstTowerCenterY;
+//            Tower.x = unit.tower_x-unit.ConstTowerCenterX;                 //9,68
+//            Tower.y = unit.tower_y-unit.ConstTowerCenterY;
             //float x = unit.tower_width_2-unit.const_tower_x;
             //float y = unit.tower_height_2-unit.const_tower_y;
 
-            Tower.rotation_corpus = rotation;
+//            Tower.rotation_corpus = rotation;
             TowerAction(Tower,Tower.rotation_tower);
         }
     }

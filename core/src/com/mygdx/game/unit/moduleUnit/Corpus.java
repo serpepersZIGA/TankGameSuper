@@ -1,5 +1,6 @@
 package com.mygdx.game.unit.moduleUnit;
 
+import Data.DataImage;
 import com.mygdx.game.FunctionalComponent.FunctionalList;
 import com.mygdx.game.unit.Unit;
 
@@ -99,7 +100,7 @@ public class Corpus extends moduleUnit implements Cloneable{
         unit.tower_x_const = CenterCorpusX;
         unit.tower_y_const = CenterCorpusY;
         unit.corpus_img = image;
-        unit.CorpusImage = TextureAtl.createSprite(image);
+        unit.CorpusImage = DataImage.getSprite(image);
         unit.differenceY = Difference;
         for(int i = 0;i<functional.functional.size();i++){
             unit.functional.Add(functional.functional.get(i));

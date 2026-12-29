@@ -133,7 +133,6 @@ public class ClientMain extends Listener {
             }
 
             PacketUnit = ((PacketServer) p).player;
-            i = 0;
             if(UnitList.size()==PacketUnit.size()) {
                 for (int i = 0; i < UnitList.size(); i++) {
                     Unit unit = UnitList.get(i);
@@ -175,39 +174,13 @@ public class ClientMain extends Listener {
 //            }
 
             PacketDebris = ((PacketServer) p).debris;
-            i = 0;
-
-            if(DebrisList.size() == PacketDebris.size()) {
-                for (int i = 0;i<DebrisList.size();i++) {
-                    DebrisPacket packet = PacketDebris.get(i);
-                    Unit debris = DebrisList.get(i);
-                    if (Objects.equals(packet.UnitID, debris.ID)) {
-                        debris_data(debris);
-                        i++;
-                    }
-                    else {
-                        DebrisList.clear();
-                        for (int i2 = 0;i2<PacketDebris.size();i2++) {
-                            DebrisPacket packetDebris = PacketDebris.get(i2);
-                            Main_client.debris_create(packetDebris);
-                            Main_client.debris_data_add(packetDebris);
-                        }
-                        KeyboardObj.ZoomConstTransport();
-                        PacketServer.debrisConf = false;
-                    }
-                }
+            R_LOCK.lock();
+            try {
+                SoundPack.addAll(((PacketServer) p).sound);
             }
-            else {
-                DebrisList.clear();
-                for (int i = 0;i<PacketDebris.size();i++) {
-                    DebrisPacket packetDebris = PacketDebris.get(i);
-                    Main_client.debris_create(packetDebris);
-                    Main_client.debris_data_add(packetDebris);
-                }
-                KeyboardObj.ZoomConstTransport();
-                PacketServer.debrisConf = false;
+            finally {
+                R_LOCK.unlock();
             }
-            SoundPack.addAll(((PacketServer) p).sound);
 
 
             //ItemPackList.clear();
@@ -243,14 +216,21 @@ public class ClientMain extends Listener {
         else if (p instanceof PacketUnitUpdate) {
             PacketBull = ((PacketUnitUpdate) p).bull;
             if(PacketBull != null) {
+                R_LOCK.lock();
+                try {
                 for (BullPacket pack : PacketBull) {
                     for (Object[] obj : IDBullet) {
                         if (pack.ID == (int) obj[1]) {
                             Bullet bullet = (Bullet) obj[0];
-                            bullet.BulletAddClient(pack.x, pack.y, pack.rotation,
-                                    pack.team, pack.height,  pack.speed,  pack.time);
+                                bullet.BulletAddClient(pack.x, pack.y, pack.rotation,
+                                        pack.team, pack.height, pack.speed, pack.time);
+                            }
+
                         }
                     }
+                }
+                finally {
+                    R_LOCK.unlock();
                 }
                 return;
             }
@@ -498,8 +478,7 @@ public class ClientMain extends Listener {
         }
 
     }
-    public void debris_data(Unit debris) {
-        DebrisPacket pack = PacketDebris.get(i);
+    public void debris_data(Unit debris,DebrisPacket pack) {
         debris.ID = pack.UnitID;
         debris.x = pack.x;
         debris.y = pack.y;
@@ -545,7 +524,7 @@ public class ClientMain extends Listener {
     public void debris_create(DebrisPacket debris){
         Unit unit = Unit.IDList.get(debris.UnitID);
         DebrisList.add(new UnitPattern(unit.CorpusUnit, debris.UnitID,debris.x,debris.y,debris.rotation,
-                0,1,0,0,0,0));
+                0,1,0,0,0,false));
     }
 
     public void UnitCreate(ArrayList<TransportPacket>PacketUnit) {

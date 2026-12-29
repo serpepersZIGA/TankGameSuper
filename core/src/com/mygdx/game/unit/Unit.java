@@ -212,7 +212,7 @@ public abstract class Unit implements Cloneable{
     public void UnitDelete(){
         //Unit unit = IDList.get(this.ID);
         DebrisList.add(new UnitPattern(this.CorpusUnit,this.ID,x,y,rotation_corpus,speed,1,
-                SpeedMaxInertionX,SpeedMaxInertionY,Mass));
+                SpeedMaxInertionX,SpeedMaxInertionY,Mass,true));
 
 
     }
@@ -825,10 +825,10 @@ public abstract class Unit implements Cloneable{
     public void tower(float x, float y, float x_2, float y_2, float speed_tower) {
         int gh = (int) (atan2(y - y_2, x - x_2) * RP);
         if(gh>50 && rotation_tower<-50){
-            gh= -182;
+            gh= -180;
         }
         if(gh<-50 && rotation_tower>50){
-            gh= 182;
+            gh= 180;
         }
         if (rotation_tower > 180F){rotation_tower = -180F;}
         else if (rotation_tower < -180F){rotation_tower = 180F;}
@@ -2155,9 +2155,9 @@ public abstract class Unit implements Cloneable{
     }
     public void SoldatRotateBot() {
         if (AngleTarget > 20 && this.rotation_corpus < -180) {
-            AngleTarget = -272;
+            AngleTarget = -270;
         } else if (AngleTarget < -160 && this.rotation_corpus > 0) {
-            AngleTarget = 92;
+            AngleTarget = 90;
         }
 //        if (this.rotation_corpus > 91) {
 //            this.rotation_corpus = -269;
@@ -2271,6 +2271,7 @@ public abstract class Unit implements Cloneable{
         return area1.intersects(circle.getBounds2D());
     }
     public void all_action(){
+        center_render();
         damage_temperature();
         InertionRotate();
         if (this.rotation_corpus > 91) {
@@ -2285,6 +2286,7 @@ public abstract class Unit implements Cloneable{
         EventClear.EventIteration(this);
     }
     public void all_action_client(){
+        center_render();
         damage_temperature();
         InertionRotate();
         if (this.rotation_corpus > 91) {
@@ -2300,11 +2302,13 @@ public abstract class Unit implements Cloneable{
 
     }
     public void all_action_client_1(){
+        center_render();
         this.IndicatorHpInit();
         functional.FunctionalIterationAnClient(this);
         control.ControllerIterationClientAnClient(this);
     }
     public void all_action_client_2(){
+        center_render();
         this.IndicatorHpInit();
         functional.FunctionalIterationAnClient(this);
     }
@@ -2323,7 +2327,7 @@ public abstract class Unit implements Cloneable{
         this.y_tower_rend = (int)xy[1];
 
     }
-    protected void center_renderTower(){
+    public void center_renderTower(){
         float[]xy = RC.render_objZoom(this.tower_x,this.tower_y);
         this.x_tower_rend = (int)xy[0];
         this.y_tower_rend = (int)xy[1];

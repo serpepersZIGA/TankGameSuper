@@ -1,5 +1,6 @@
 package com.mygdx.game.Inventory;
 
+import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.mygdx.game.main.Main;
 import com.mygdx.game.unit.ClassUnit;
 import com.mygdx.game.unit.Controller.ControllerBot;
@@ -9,6 +10,7 @@ import com.mygdx.game.unit.moduleUnit.Gun;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import static Data.DataImage.TextureAtl;
 import static com.mygdx.game.main.Main.GameHost;
 import static com.mygdx.game.main.Main.Option;
 import static com.mygdx.game.unit.Unit.IDList;
@@ -17,6 +19,7 @@ public class Item implements Cloneable{
     public String ID,IDSpawnUnit;
     public static HashMap<String,Item>IDListItem = new HashMap<>();
     public String image;
+    public Sprite ImageItem;
     public TypeItem typeItem;
     public ArrayList<TegItem>teg;
     public Gun gun;
@@ -56,8 +59,8 @@ public class Item implements Cloneable{
         this.MoveUPPercent = MoveUPPercent;
         this.MoveDownPercent = MoveDownPercent;
         this.AccelerationPercent = AccelerationPercent;
-
         this.image = image;
+        this.ImageItem = TextureAtl.createSprite(image);
         this.typeItem = TypeItem.Upgrade;
         IDListItem.put(ID,this);
     }
@@ -69,6 +72,7 @@ public class Item implements Cloneable{
         this.IDSpawnUnit = ID;
 
         this.image = image;
+        this.ImageItem = TextureAtl.createSprite(image);
         this.typeItem = TypeItem.Spawner;
         IDListItem.put(ID,this);
     }
@@ -78,6 +82,7 @@ public class Item implements Cloneable{
         this.gun = gun;
         this.Price =Price;
         this.image = image;
+        this.ImageItem = TextureAtl.createSprite(image);
         this.typeItem = TypeItem.Gun;
         IDListItem.put(ID,this);
     }
@@ -88,6 +93,7 @@ public class Item implements Cloneable{
         this.Price = Price;
 
         this.image = image;
+        this.ImageItem = TextureAtl.createSprite(image);
         this.typeItem = TypeItem.Medic;
         IDListItem.put(ID,this);
     }

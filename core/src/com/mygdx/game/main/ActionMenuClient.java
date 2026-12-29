@@ -12,6 +12,8 @@ import com.mygdx.game.unit.SpawnPlayer.SpawnPlayerPack;
 import com.mygdx.game.unit.Unit;
 
 import java.util.concurrent.BrokenBarrierException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import static com.mygdx.game.Inventory.ItemObject.ItemList;
 import static com.mygdx.game.Sound.SoundPlay.soundPlayClient;
@@ -38,9 +40,6 @@ public class ActionMenuClient extends ActionGame{
     @Override final
     public void action() {
         try {
-            ActionGameClient.frameStart.await(); // запустить три обновления
-            ActionGameClient.frameDone.await();
-
             Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
             RC.method();
             //if(RC.UnitCamera==null){
@@ -88,6 +87,7 @@ public class ActionMenuClient extends ActionGame{
 
 
             Batch.begin();
+            ActionGameClient.frameStart.await(FRAME_TIMEOUT_MS, TimeUnit.MILLISECONDS);
             //Render.polyBatch.begin();
             RC.render_block();
             RippleIteration(Batch);
@@ -230,10 +230,17 @@ public class ActionMenuClient extends ActionGame{
            // Render.polyBatch.end();
             Batch.end();
             WeatherIteration(Batch);
+            ActionGameClient.frameDone.await(FRAME_TIMEOUT_MS, TimeUnit.MILLISECONDS);
+
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+            ActionGameCl.onFrameFailure("interrupted");
+            return;
+        } catch (TimeoutException e) {
+            ActionGameCl.onFrameFailure("main await timeout");
             return;
         } catch (BrokenBarrierException e) {
+            ActionGameCl.onFrameFailure("barrier broken");
             return;
         }
         ActionGameClient.client_main();

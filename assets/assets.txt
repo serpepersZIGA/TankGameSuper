@@ -1,3 +1,12 @@
+atlas/pack.atlas
+atlas/pack.png
+atlas/pack2.png
+atlas/pack3.png
+atlas/pack4.png
+atlas/pack5.png
+atlas/pack6.png
+atlas/pack7.png
+atlas/pack8.png
 font/Base/$R6CPHTE.ttf
 font/Base/$RHIQTLR.ttf
 font/Base/$RHYMSL5.ttf
