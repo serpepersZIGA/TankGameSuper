@@ -1,6 +1,5 @@
 sourceCompatibility = 1.8
 dependencies {
-    implementation "com.badlogicgames.gdx:gdx-tools:$gdxVersion"
     implementation 'org.projectlombok:lombok:1.18.30'
 }
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'

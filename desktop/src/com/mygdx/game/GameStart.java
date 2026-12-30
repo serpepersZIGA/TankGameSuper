@@ -6,6 +6,8 @@ import java.io.*;
 
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.tools.texturepacker.TexturePacker;
 import com.mygdx.game.main.Main;
 
 
@@ -14,6 +16,19 @@ public class GameStart {
 	public static Lwjgl3ApplicationConfiguration config;
 	public static int WidthWindow,HeightWindow,Monitor;
 	public static void main (String[] arg) {
+		TexturePacker.Settings s = new TexturePacker.Settings();
+		s.flattenPaths = true;
+		s.useIndexes = false;
+		s.maxWidth = 2048;
+		s.maxHeight = 2048;
+		s.pot = true;
+		s.paddingX = 2;
+		s.paddingY = 2;
+		s.filterMin = Texture.TextureFilter.Linear;
+		s.filterMag = Texture.TextureFilter.Linear;
+		s.duplicatePadding = true;
+
+		TexturePacker.process(s, "assets/image", "assets/atlas", "pack");
         String renderer = System.getProperty("tank.renderer", "opengl");
         boolean benchmark = false;
         for (String option : arg) {

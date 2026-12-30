@@ -121,13 +121,13 @@ public class TrackParser {
 
         String data = "TrackWidth = 6;\n" +
                 "TrackHeight = 45;\n" +
-                "Images = image/animation/AnimationTrackUp.png;\n" +
-                "ImageInvert = image/animation/animationTrack.png;";
+                "Images = AnimationTrackUp;\n" +
+                "ImageInvert = animationTrack;";
         Create(TrackM1,data);
         data = "TrackWidth = 15;\n" +
                 "TrackHeight = 130;\n" +
-                "Images = image/animation/AnimationTrackUp.png;\n" +
-                "ImageInvert = image/animation/animationTrack.png;";
+                "Images = AnimationTrackUp;\n" +
+                "ImageInvert = animationTrack;";
         Create(Track,data);
 
 

@@ -1,6 +1,7 @@
 package com.mygdx.game.method;
 
 
+import Data.DataImage;
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.GL20;
@@ -28,29 +29,29 @@ public class Animator implements Cloneable{
         animationInvert = create(x,y,0.1f,imageInvert);
         stateTime = 0f;
     }
-    private Animation<TextureRegion> create(int frameCols,int frameRows,float frameDuration,String image) {
-        sheet = new Texture(Gdx.files.internal(image)); // 4 cols x 2 rows
+    private Animation<TextureRegion> create(int frameCols, int frameRows, float frameDuration, String image) {
+        // берём регион из атласа вместо new Texture(...)
+        TextureRegion sheet = DataImage.getRegion(image);
+        if (sheet == null) {
+            throw new IllegalArgumentException("Animation region not found: " + image);
+        }
 
-        TextureRegion[][] tmp = TextureRegion.split(sheet,
-                sheet.getWidth() / frameCols,
-                sheet.getHeight()/frameRows);
+        TextureRegion[][] tmp = sheet.split(
+                sheet.getRegionWidth()  / frameCols,
+                sheet.getRegionHeight() / frameRows);
 
-        TextureRegion[] frames = new TextureRegion[frameRows*frameCols];
+        TextureRegion[] frames = new TextureRegion[frameRows * frameCols];
         int index = 0;
         for (int i = 0; i < frameRows; i++) {
             for (int j = 0; j < frameCols; j++) {
-                frames[index]
-                        = tmp[i][j];
-                index++;
+                frames[index++] = tmp[i][j];
             }
         }
 
-        // seconds per frame
         Animation<TextureRegion> animation = new Animation<>(frameDuration, frames);
         animation.setPlayMode(Animation.PlayMode.LOOP);
         return animation;
     }
-
     public void render(int x,int y,int width,int height,int width2,int height2,float rotation,float speed) {
         stateTime += TimeGlobal*abs(speed);
         TextureRegion currentFrame;

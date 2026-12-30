@@ -43,17 +43,12 @@ public class ActionMenuClient extends ActionGame{
             Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
             RC.method();
             //if(RC.UnitCamera==null){
-            if(Keyboard.PressW){
-                RC.y += 10;
+            if (RC.MainUnit == null) {
+                if (Keyboard.PressW) RC.y += 10;
+                if (Keyboard.PressS) RC.y -= 10;
+                if (Keyboard.PressA) RC.x -= 10;
+                if (Keyboard.PressD) RC.x += 10;
             }
-            if(Keyboard.PressS){
-                RC.y -= 10;
-            }
-            if(Keyboard.PressA){
-                RC.x -= 10;
-            }
-            if(Keyboard.PressD){
-                RC.x += 10;}
             if(Keyboard.ClickEsc){
                 ActionGameMain = ActionGameCl;
                 ConfigMenu = 4;

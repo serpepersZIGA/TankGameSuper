@@ -39,11 +39,11 @@ public abstract class Particle {
     public  static ArrayList<Particle>ClearLiquidList = new ArrayList<>();
     public float StateTime;
     public static Animator AcidLiquid =
-            new Animator("image/animation/AcidAnimation.png",
-                    "image/animation/AcidAnimation.png",6,3);
+            new Animator("AcidAnimation",
+                    "AcidAnimation",6,3);
     public static Animator BloodLiquid =
-            new Animator("image/animation/BloodAnimation.png",
-                    "image/animation/BloodAnimation.png",6,3);
+            new Animator("BloodAnimation",
+                    "BloodAnimation",6,3);
     public float[]rgb;
 
     protected void timer(ArrayList<Particle> obj){

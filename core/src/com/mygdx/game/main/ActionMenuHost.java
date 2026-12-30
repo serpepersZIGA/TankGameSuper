@@ -72,18 +72,12 @@ public class ActionMenuHost extends ActionGame{
         RC.method();
         ActionGameHost.frameStart.await(FRAME_TIMEOUT_MS, TimeUnit.MILLISECONDS);
         //if(RC.UnitCamera==null){
-        if(Keyboard.PressW){
-            Main.RC.y += 10;
-        }
-        if(Keyboard.PressS){
-            Main.RC.y -= 10;
-        }
-        if(Keyboard.PressA){
-            Main.RC.x -= 10;
-        }
-        if(Keyboard.PressD){
-            Main.RC.x += 10;
-        }
+            if (RC.MainUnit == null) {
+                if (Keyboard.PressW) RC.y += 10;
+                if (Keyboard.PressS) RC.y -= 10;
+                if (Keyboard.PressA) RC.x -= 10;
+                if (Keyboard.PressD) RC.x += 10;
+            }
         if(Keyboard.ClickEsc){
             ActionGameMain = ActionGameH;
             ConfigMenu = 4;

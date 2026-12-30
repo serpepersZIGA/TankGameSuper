@@ -2,6 +2,7 @@ sourceCompatibility = 1.8
 
 // Match gdx-backend-lwjgl3 1.12.0. Native shader compiler for the Windows x64 preview.
 dependencies {
+    implementation "com.badlogicgames.gdx:gdx-tools:$gdxVersion"
     implementation "org.lwjgl:lwjgl:3.3.2"
     implementation "org.lwjgl:lwjgl-opengl:3.3.2"
     implementation "org.lwjgl:lwjgl-vulkan:3.3.2"
