@@ -78,6 +78,10 @@ public class ActionMenuHost extends ActionGame{
                 if (Keyboard.PressA) RC.x -= 10;
                 if (Keyboard.PressD) RC.x += 10;
             }
+            else {
+                RC.x = RC.MainUnit.tower_x;
+                RC.y = RC.MainUnit.tower_y;
+            }
         if(Keyboard.ClickEsc){
             ActionGameMain = ActionGameH;
             ConfigMenu = 4;

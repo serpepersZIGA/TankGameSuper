@@ -131,51 +131,10 @@ public class ClientMain extends Listener {
             for (int i = 0;i < Money.size();i++) {
                 TeamGlobal.replace((byte) i, Money.get(i));
             }
-
-            PacketUnit = ((PacketServer) p).player;
-            if(UnitList.size()==PacketUnit.size()) {
-                for (int i = 0; i < UnitList.size(); i++) {
-                    Unit unit = UnitList.get(i);
-                    TransportPacket packet = PacketUnit.get(i);
-
-                    if (Objects.equals(packet.ID, unit.ID)) {
-                        player_data(unit,packet);
-                    }
-                }
-            }
-//
-
-            //}
-            //else {
-                //UnitCreate();
-            //}
-
-//            ItemPackList = ((PackerServer) p).item;
-//            i = 0;
-//            if(ItemPackList!= null){
-//                ItemCreate();
-//            }
-//            if(ItemPackList.size()== ItemList.size()) {
-//                for (ItemObject item : ItemList) {
-//                    item_data(item);
-//                    i++;
-//                }
-//            }
-//            else {
-//                ItemCreate();
-//            }
-
-//            ArrayList<PacketInventory> InventoryPack = ((PackerServer) p).inventory;
-//            ArrayList<PacketInventory> InventoryPack2 = ((PackerServer) p).equipment;
-//            for(i = 0;i<UnitList.size();i++) {
-//                Unit unit = UnitList.get(i);
-//                ItemSynchronization(unit.inventory,InventoryPack);
-//                ItemSynchronization(unit.equipment,InventoryPack2);
-//            }
-
-            PacketDebris = ((PacketServer) p).debris;
             R_LOCK.lock();
             try {
+                PacketUnit = ((PacketServer) p).player;
+                PacketDebris = ((PacketServer) p).debris;
                 SoundPack.addAll(((PacketServer) p).sound);
             }
             finally {
@@ -363,7 +322,7 @@ public class ClientMain extends Listener {
     }
 
 
-    public void player_data(Unit unit,TransportPacket packet) {
+    public static void player_data(Unit unit, TransportPacket packet) {
         unit.TypeUnit = packet.name;
         unit.x = packet.x;
         unit.y = packet.y;
@@ -412,7 +371,7 @@ public class ClientMain extends Listener {
         }
 
     }
-    private void towerInit(ArrayList<TowerPack> pack1, ArrayList<TowerPack> pack2, Unit transport){
+    private static void towerInit(ArrayList<TowerPack> pack1, ArrayList<TowerPack> pack2, Unit transport){
         for(int i2 = 0; i2 < transport.TowerUnitList.size(); i2++){
             Unit tower = transport.TowerUnitList.get(i2);
             tower.rotation_tower=pack1.get(i2).rotationTower;

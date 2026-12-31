@@ -22,8 +22,8 @@ public class ControllerPlayer extends Controller {
         unit.press_f = Keyboard.PressF;
         unit.TargetX = Keyboard.MouseX- RC.width_2;
         unit.TargetY = Keyboard.MouseY- RC.height_2;
-        Main.RC.x = unit.tower_x;
-        Main.RC.y = unit.tower_y;
+//        Main.RC.x = unit.tower_x;
+//        Main.RC.y = unit.tower_y;
         for(Unit Tower : unit.TowerUnitList){
             Tower.left_mouse = LeftMouse;
             Tower.TargetX = unit.TargetX+Tower.TargetConstX;
@@ -85,8 +85,8 @@ public class ControllerPlayer extends Controller {
     }
     public void ControllerIterationClientAnClient(Unit unit){
         //System.out.println(unit.tower_x+" "+unit.tower_y);
-        Main.RC.x = unit.tower_x;
-        Main.RC.y = unit.tower_y;
+//        Main.RC.x = unit.tower_x;
+//        Main.RC.y = unit.tower_y;
         PacketClient.press_w = Keyboard.PressW;
         PacketClient.press_a = Keyboard.PressA;
         PacketClient.press_s = Keyboard.PressS;

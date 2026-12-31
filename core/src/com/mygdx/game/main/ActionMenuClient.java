@@ -49,6 +49,10 @@ public class ActionMenuClient extends ActionGame{
                 if (Keyboard.PressA) RC.x -= 10;
                 if (Keyboard.PressD) RC.x += 10;
             }
+            else {
+                RC.x = RC.MainUnit.tower_x;
+                RC.y = RC.MainUnit.tower_y;
+            }
             if(Keyboard.ClickEsc){
                 ActionGameMain = ActionGameCl;
                 ConfigMenu = 4;
@@ -238,7 +242,15 @@ public class ActionMenuClient extends ActionGame{
             ActionGameCl.onFrameFailure("barrier broken");
             return;
         }
-        ActionGameClient.client_main();
+
+        try {
+            ActionGameClient.client_main();
+        } catch (Throwable t) {
+            System.err.println("ActionGameClient: client_main crashed");
+            t.printStackTrace();
+            onFrameFailure("client_main crashed");
+            return;
+        }
         LightSystem.begin(Batch);
         Keyboard.LeftMouseClick = false;
 

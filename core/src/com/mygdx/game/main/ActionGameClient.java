@@ -14,6 +14,7 @@ import com.mygdx.game.particle.Particle;
 import com.mygdx.game.unit.SpawnPlayer.SpawnPlayerPack;
 import com.mygdx.game.unit.Unit;
 
+import java.util.ArrayList;
 import java.util.Objects;
 import java.util.concurrent.BrokenBarrierException;
 import java.util.concurrent.CyclicBarrier;
@@ -29,6 +30,7 @@ import static com.mygdx.game.main.Main.*;
 import static com.mygdx.game.main.ClientMain.Client;
 import static com.mygdx.game.method.pow2.pow2;
 import static com.mygdx.game.unit.TransportRegister.PacketDebris;
+import static com.mygdx.game.unit.TransportRegister.PacketUnit;
 
 
 public class ActionGameClient extends ActionGame {
@@ -58,6 +60,10 @@ public class ActionGameClient extends ActionGame {
                 if (Keyboard.PressS) RC.y -= 10;
                 if (Keyboard.PressA) RC.x -= 10;
                 if (Keyboard.PressD) RC.x += 10;
+            }
+            else {
+                RC.x = RC.MainUnit.tower_x;
+                RC.y = RC.MainUnit.tower_y;
             }
             if(Keyboard.ClickEsc){
                 ActionGameMain = ActionMenuClient;
@@ -200,7 +206,14 @@ public class ActionGameClient extends ActionGame {
             onFrameFailure("barrier broken");
             return;
         }
-        client_main();
+        try {
+            client_main();
+        } catch (Throwable t) {
+            System.err.println("ActionGameClient: client_main crashed");
+            t.printStackTrace();
+            onFrameFailure("client_main crashed");
+            return;
+        }
         LightSystem.begin(Batch);
     }
     protected static boolean ConfBulletAdd;
@@ -244,6 +257,18 @@ public class ActionGameClient extends ActionGame {
                     Main_client.debris_data(DebrisList.get(k), PacketDebris.get(k));
                 }
             }
+//            if(UnitList.size()==PacketUnit.size()) {
+            uPackets = PacketUnit;
+            int n = Math.min(UnitList.size(), uPackets.size());
+            for (int i = 0; i < n; i++) {
+                Unit unit = UnitList.get(i);
+                TransportPacket packet = uPackets.get(i);
+
+                if (Objects.equals(packet.ID, unit.ID)) {
+                    ClientMain.player_data(unit,packet);
+                }
+            }
+//            }
 
             for (int i2 = 0;i2<BulletAddList.size();i2++){
                 Bullet bullet = BulletAddList.get(i2);
@@ -277,8 +302,11 @@ public class ActionGameClient extends ActionGame {
                     TransportPacket packet = ClientAddUnitList.get(i);
                     UnitList.get(i).inventory = new Inventory(InventoryClientAdd.get(i));
                     UnitList.get(i).equipment = new Inventory(EquipmentClientAdd.get(i));
+                    ClientMain.player_data(UnitList.get(i),packet);
                     if (IDClient == packet.IDClient) {
                         conf = true;
+                        //ClientMain.player_data(UnitList.get(i),packet);
+                       // System.out.println(packet.x+" "+packet.y+" "+packet.ID);
                         RC.MainUnit = UnitList.get(i);
                         inventoryMain.inventory = RC.MainUnit.inventory;
                         equipmentMain.inventory = RC.MainUnit.equipment;
@@ -286,6 +314,10 @@ public class ActionGameClient extends ActionGame {
                         equipmentMain.inventory.inventoryStr = EquipmentClientAdd.get(i);
                         inventoryMain.SlotGenerationClient();
                         equipmentMain.SlotGenerationClient();
+                        RC.MainUnit.tower_x = packet.x+RC.MainUnit.corpus_width_2;
+                        RC.MainUnit.tower_y = packet.y+RC.MainUnit.corpus_height_2;
+                        //RC.x = packet.x;
+                        //RC.y = packet.y;
                     }
 
                 }
@@ -308,6 +340,7 @@ public class ActionGameClient extends ActionGame {
     public static volatile CyclicBarrier frameStart;
     public static volatile CyclicBarrier frameDone;
     public volatile boolean running = true;
+    private static ArrayList<TransportPacket>uPackets;
     public void startWorkers() {
         running = true;
         frameStart = new CyclicBarrier(3);

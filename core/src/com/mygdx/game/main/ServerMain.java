@@ -206,50 +206,55 @@ public class ServerMain extends Listener {
             //yj++;
             //System.out.println("zzz"+yj);
             if(!(pack).MoneyAdd || TeamGlobal.get(InventoryInterface.Team)>IDListItem.get((pack).str).Price) {
-                //System.out.println("eee"+yj);
-                if((pack).MoneyAdd) {
-                    TeamGlobal.get(InventoryInterface.Team);
-                    int coin = TeamGlobal.get(InventoryInterface.Team) -IDListItem.get((pack).str).Price;
-                    TeamGlobal.replace(InventoryInterface.Team,coin);
-                }
-                if (!(pack).ConfUse) {
-                    if (!(pack).conf) {
-                        UnitList.get((pack).ID).inventory.ItemUse(IDListItem.get((pack).str)
-                                , UnitList.get((pack).ID));
+                R_LOCK.lock();
+                try {
+                    //System.out.println("eee"+yj);
+                    if ((pack).MoneyAdd) {
+                        TeamGlobal.get(InventoryInterface.Team);
+                        int coin = TeamGlobal.get(InventoryInterface.Team) - IDListItem.get((pack).str).Price;
+                        TeamGlobal.replace(InventoryInterface.Team, coin);
+                    }
+                    if (!(pack).ConfUse) {
+                        if (!(pack).conf) {
+                            UnitList.get((pack).ID).inventory.ItemUse(IDListItem.get((pack).str)
+                                    , UnitList.get((pack).ID));
+                        } else {
+                            UnitList.get((pack).ID).equipment.ItemUse(IDListItem.get((pack).str)
+                                    , UnitList.get((pack).ID));
+                        }
                     } else {
-                        UnitList.get((pack).ID).equipment.ItemUse(IDListItem.get((pack).str)
-                                , UnitList.get((pack).ID));
-                    }
-                } else {
-                     if (!(pack).conf) {
-                         UnitList.get((pack).ID).inventory.ItemAdd(IDListItem.get((pack).str));
-                     } else {
-                         UnitList.get((pack).ID).equipment.ItemAdd(IDListItem.get((pack).str));
-                     }
+                        if (!(pack).conf) {
+                            UnitList.get((pack).ID).inventory.ItemAdd(IDListItem.get((pack).str));
+                        } else {
+                            UnitList.get((pack).ID).equipment.ItemAdd(IDListItem.get((pack).str));
+                        }
 
-                }
-                if((pack).ConfUseDel){
-                    //System.out.println(UnitList.get((pack).ID).XMap);
-                    if(!(pack).conf & UnitList.get((pack).ID).inventory.
-                            InventorySlots[(pack).x][(pack).y] != null){
-                    if(UnitList.get((pack).ID).inventory.InventorySlots[(pack).x][(pack).y].Use(
-                            UnitList.get((pack).ID))) {
-                        //System.out.println(" eeedsfd");
-                        UnitList.get((pack).ID).inventory.InventorySlots[(pack).x][(pack).y] = null;
-                        UnitList.get((pack).ID).inventory.inventoryStr[(pack).x][(pack).y] = null;
-                        
                     }
-                    else if((pack).conf & UnitList.get((pack).ID).equipment.
-                            InventorySlots[(pack).x][(pack).y] != null){
-                        if(UnitList.get((pack).ID).equipment.InventorySlots[(pack).x][(pack).y].Use(UnitList.get((pack).ID))) {
-                            UnitList.get((pack).ID).equipment.InventorySlots[(pack).x][(pack).y] = null;
-                            UnitList.get((pack).ID).equipment.inventoryStr[(pack).x][(pack).y] = null;
+                    if ((pack).ConfUseDel) {
+                        //System.out.println(UnitList.get((pack).ID).XMap);
+                        if (!(pack).conf && UnitList.get((pack).ID).inventory.
+                                InventorySlots[(pack).x][(pack).y] != null) {
+                            if (UnitList.get((pack).ID).inventory.InventorySlots[(pack).x][(pack).y].Use(
+                                    UnitList.get((pack).ID))) {
+                                //System.out.println(" eeedsfd");
+                                UnitList.get((pack).ID).inventory.InventorySlots[(pack).x][(pack).y] = null;
+                                UnitList.get((pack).ID).inventory.inventoryStr[(pack).x][(pack).y] = null;
+
+                            } else if ((pack).conf && UnitList.get((pack).ID).equipment.
+                                    InventorySlots[(pack).x][(pack).y] != null) {
+                                if (UnitList.get((pack).ID).equipment.InventorySlots[(pack).x][(pack).y].Use(UnitList.get((pack).ID))) {
+                                    UnitList.get((pack).ID).equipment.InventorySlots[(pack).x][(pack).y] = null;
+                                    UnitList.get((pack).ID).equipment.inventoryStr[(pack).x][(pack).y] = null;
+                                }
+                            }
+                            //UnitList.get((pack).ID).SlotInventory[(pack).x][(pack).y].item = null;
                         }
                     }
-                        //UnitList.get((pack).ID).SlotInventory[(pack).x][(pack).y].item = null;
-                    }
+                    //Main.unitConf = true;
                 }
-                Main.unitConf = true;
+                finally {
+                    R_LOCK.unlock();
+                }
 
 
             }
