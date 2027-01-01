@@ -120,7 +120,6 @@ public class ClientMain extends Listener {
     public void received(Connection c, Object p) {
         IDClient = c.getID();
         if (p instanceof PacketServer) {
-            System.out.println(lastReceivedTick);
             if (((PacketServer) p).serverTick <= lastReceivedTick) return;
             lastReceivedTick = ((PacketServer) p).serverTick;
             lightTotal = ((PacketServer) p).TotalLight;
