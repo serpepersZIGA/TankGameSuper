@@ -382,6 +382,8 @@ public class ActionGameHost extends ActionGame{
         for(int i = 0;i<TeamGlobal.size();i++) {
             PacketServer.Money.add(TeamGlobal.get((byte) i));
         }
+        PacketServer.serverTick+=1;
+        System.out.println(PacketServer.serverTick);
 
         Server.sendToAllUDP(PacketServer);
 

@@ -114,11 +114,15 @@ public class ClientMain extends Listener {
             SearchPort(tcpPort+portConst, udpPort+portConst);
         }
     }
+    private long lastReceivedTick= 0;
 
     @Override
     public void received(Connection c, Object p) {
         IDClient = c.getID();
         if (p instanceof PacketServer) {
+            System.out.println(lastReceivedTick);
+            if (((PacketServer) p).serverTick <= lastReceivedTick) return;
+            lastReceivedTick = ((PacketServer) p).serverTick;
             lightTotal = ((PacketServer) p).TotalLight;
             lightGlobal = (lightTotal-CycleTimeDay.lightFlame);
             CycleTimeDay.lightRealGlobal = lightGlobal*1.5f;

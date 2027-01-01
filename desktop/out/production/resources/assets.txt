@@ -1,3 +1,12 @@
+atlas/pack.atlas
+atlas/pack.png
+atlas/pack2.png
+atlas/pack3.png
+atlas/pack4.png
+atlas/pack5.png
+atlas/pack6.png
+atlas/pack7.png
+atlas/pack8.png
 font/Base/$R6CPHTE.ttf
 font/Base/$RHIQTLR.ttf
 font/Base/$RHYMSL5.ttf
@@ -64,6 +73,8 @@ image/player/tower_player.png
 image/player/tower_player_auxiliary_1.png
 lips.png
 META-INF/MANIFEST.MF
+packed/atlas.atlas
+packed/atlas.png
 ShaderList/Fire/Fire.frag
 ShaderList/Fire/Fire.vert
 ShaderList/Grass/Grass.frag

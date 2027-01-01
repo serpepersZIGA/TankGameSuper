@@ -8,6 +8,7 @@ public class PacketServer {
     }
     public ArrayList<TransportPacket>player;
     public ArrayList<BuildPacket>building;
+    public long serverTick;
     public ArrayList<DebrisPacket>debris;
     public boolean debrisConf;
     public ArrayList<PacketMapObject>mapObject = new ArrayList<>();

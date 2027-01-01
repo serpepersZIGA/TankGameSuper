@@ -3,6 +3,7 @@ package com.mygdx.game;
 import java.awt.*;
 import java.awt.geom.AffineTransform;
 import java.io.*;
+import java.net.URISyntaxException;
 
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
@@ -15,7 +16,7 @@ import com.mygdx.game.main.Main;
 public class GameStart {
 	public static Lwjgl3ApplicationConfiguration config;
 	public static int WidthWindow,HeightWindow,Monitor;
-	public static void main (String[] arg) {
+	public static void main (String[] arg) throws URISyntaxException {
 		TexturePacker.Settings s = new TexturePacker.Settings();
 		s.flattenPaths = true;
 		s.useIndexes = false;
@@ -28,7 +29,12 @@ public class GameStart {
 		s.filterMag = Texture.TextureFilter.Linear;
 		s.duplicatePadding = true;
 
-		TexturePacker.process(s, "assets/image", "assets/atlas", "pack");
+		File jarDir = new File(GameStart.class.getProtectionDomain()
+				.getCodeSource().getLocation().toURI()).getParentFile();
+		File inputDir = new File(jarDir, "assets/image");
+		File outputDir = new File(jarDir, "assets/atlas");
+
+
         String renderer = System.getProperty("tank.renderer", "opengl");
         boolean benchmark = false;
         for (String option : arg) {

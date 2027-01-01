@@ -73,6 +73,8 @@ image/player/tower_player.png
 image/player/tower_player_auxiliary_1.png
 lips.png
 META-INF/MANIFEST.MF
+packed/atlas.atlas
+packed/atlas.png
 ShaderList/Fire/Fire.frag
 ShaderList/Fire/Fire.vert
 ShaderList/Grass/Grass.frag

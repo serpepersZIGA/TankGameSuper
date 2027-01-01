@@ -14,10 +14,10 @@ public class ComponentMotorControl extends FunctionalComponent {
     }
     @Override final
     public void FunctionalIterationAnClient(Unit unit){
-        unit.move_xy_transport();
+        //unit.move_xy_transport();
     }
     @Override final
     public void FunctionalIterationOtherAnClient(Unit unit){
-        unit.move_xy_transport();
+        //unit.move_xy_transport();
     }
 }
