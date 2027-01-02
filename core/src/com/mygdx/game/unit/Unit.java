@@ -643,6 +643,7 @@ public abstract class Unit implements Cloneable{
 //            }
 //        }
     }
+    //public boolean[] ControlClient;
     public final void MotorControl(){
         this.time_sound_motor -= TimeGlobal;
         for(Unit Track : TrackUnitList) {
@@ -1759,17 +1760,38 @@ public abstract class Unit implements Cloneable{
     private static AffineTransform transformDebris;
     private static Rectangle rectDebris = new Rectangle();
 
+    private void updateCollisionArea() {
+        GeometryScratch scratch = GEOMETRY_SCRATCH.get();
+
+        scratch.rect.setBounds(
+                (int) this.x,
+                (int) this.y,
+                (int) this.corpus_width,
+                (int) this.corpus_height
+        );
+
+        scratch.transform.setToRotation(
+                Math.toRadians(this.rotation_corpus),
+                this.x + this.corpus_width_2,
+                this.y + this.corpus_height_2
+        );
+
+        Area updatedArea = new Area(scratch.rect);
+        updatedArea.transform(scratch.transform);
+
+        this.area = updatedArea;
+    }
+    private static final ThreadLocal<GeometryScratch> GEOMETRY_SCRATCH =
+            ThreadLocal.withInitial(GeometryScratch::new);
+
+    private static final class GeometryScratch {
+        final Rectangle rect = new Rectangle();
+        final AffineTransform transform = new AffineTransform();
+    }
+
     public void XYMapCord(){
         //rect = new Rectangle((int) this.x, (int) this.y, (int) this.corpus_width, (int) this.corpus_height); // Прямоугольник 2
-        rect.setBounds((int) this.x, (int) this.y, (int) this.corpus_width, (int) this.corpus_height);
-        // Создаем аффинное преобразование для поворота
-
-        transform2 = new AffineTransform();
-        transform2.rotate(Math.toRadians(rotation_corpus),this.x+corpus_width_2,this.y+corpus_height_2);
-
-        // Преобразование прямоугольников с учетом поворотаaw
-        this.area = new Area(rect);
-        this.area.transform(transform2);
+        updateCollisionArea();
         int xMaps = (int) (tower_x* WidthBlockDivided)-1;
         int yMaps = (int) (tower_y* WidthBlockDivided)-1;
         if(xMaps!= XMap || yMaps != YMap) {
@@ -1829,13 +1851,7 @@ public abstract class Unit implements Cloneable{
 
     }
     public void XYMapCordClient(){
-        rect.setBounds((int) this.x, (int) this.y, (int) this.corpus_width, (int) this.corpus_height);
-
-        transform2 = new AffineTransform();
-        transform2.rotate(Math.toRadians(rotation_corpus),this.x+corpus_width_2,this.y+corpus_height_2);
-
-        this.area = new Area(rect);
-        this.area.transform(transform2);
+        updateCollisionArea();
 
         int xMaps = (int) (tower_x* WidthBlockDivided)-1;
         int yMaps = (int) (tower_y* WidthBlockDivided)-1;
@@ -1875,13 +1891,7 @@ public abstract class Unit implements Cloneable{
 
     }
     public void XYMapCordDebris(){
-        rectDebris.setBounds((int) this.x, (int) this.y, (int) this.corpus_width, (int) this.corpus_height);
-        transformDebris = new AffineTransform();
-        transformDebris.rotate(Math.toRadians(rotation_corpus),this.x+corpus_width_2,this.y+corpus_height_2);
-
-        // Преобразование прямоугольников с учетом поворота
-        this.area = new Area(rectDebris);
-        this.area.transform(transformDebris);
+        updateCollisionArea();
 
         int xMaps = (int) (x* WidthBlockDivided)-1;
         int yMaps = (int) (y* WidthBlockDivided)-1;
@@ -1938,13 +1948,7 @@ public abstract class Unit implements Cloneable{
 
     }
     public void XYMapCordDebrisClient(){
-        rectDebris.setBounds((int) this.x, (int) this.y, (int) this.corpus_width, (int) this.corpus_height);
-        transformDebris = new AffineTransform();
-        transformDebris.rotate(Math.toRadians(rotation_corpus),this.x+corpus_width_2,this.y+corpus_height_2);
-
-        // Преобразование прямоугольников с учетом поворота
-        this.area = new Area(rectDebris);
-        this.area.transform(transformDebris);
+        updateCollisionArea();
         int xMaps = (int) (x* WidthBlockDivided)-1;
         int yMaps = (int) (y* WidthBlockDivided)-1;
         if(xMaps!= XMap || yMaps != YMap) {
@@ -2319,18 +2323,15 @@ public abstract class Unit implements Cloneable{
 
     }
     protected void center_render(){
-        float[]xy = RC.render_objZoom(this.x,this.y);
-        this.x_rend = (int)xy[0];
-        this.y_rend = (int)xy[1];
-        xy = RC.render_objZoom(this.tower_x,this.tower_y);
-        this.x_tower_rend = (int)xy[0];
-        this.y_tower_rend = (int)xy[1];
+        this.x_rend = (int) ((this.x - RC.x2)*Main.Zoom);
+        this.y_rend = (int) ((this.y - RC.y2)*Main.Zoom);
+        this.x_tower_rend = (int)((tower_x-RC.x2)*Main.Zoom);
+        this.y_tower_rend = (int)((tower_y-RC.y2)*Main.Zoom);
 
     }
     public void center_renderTower(){
-        float[]xy = RC.render_objZoom(this.tower_x,this.tower_y);
-        this.x_tower_rend = (int)xy[0];
-        this.y_tower_rend = (int)xy[1];
+        this.x_tower_rend = (int)((tower_x-RC.x2)*Main.Zoom);
+        this.y_tower_rend = (int)((tower_y-RC.y2)*Main.Zoom);
 
     }
 }

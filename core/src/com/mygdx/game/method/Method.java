@@ -112,17 +112,17 @@ public class Method {
         }
         return new Object[]{ind,radius};
     }
-    public static boolean rect_collision(Area area,
-                                  Area area2){
-        area = (Area) area.clone();
-        //area2 = (Area) area2.clone();
-        // Вычисление пересечения двух преобразованных прямоугольников
-        area.intersect(area2);
+    private static final ThreadLocal<Area> COLLISION_SCRATCH =
+            ThreadLocal.withInitial(Area::new);
 
-        // Проверка наличия пересечения
-        //Rectangle intersection = area1.getBounds();
-        //System.out.println("Прямоугольники пересекаются. Результат: " + intersection);
-        return !area.isEmpty();
+    public static boolean rect_collision(Area area1, Area area2) {
+        Area scratch = COLLISION_SCRATCH.get();
+
+        scratch.reset();
+        scratch.add(area1);
+        scratch.intersect(area2);
+
+        return !scratch.isEmpty();
     }
 
 
