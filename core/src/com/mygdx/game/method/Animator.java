@@ -61,13 +61,20 @@ public class Animator implements Cloneable{
         else{
             currentFrame = animationInvert.getKeyFrame(stateTime, true);
         }
-        Sprite sprite = new Sprite(currentFrame);
-        sprite.setPosition((float)x, (float) y);
-        sprite.setOrigin(width2,height2);
-        sprite.setRotation(rotation);
-        sprite.setSize(width,height);
+        Main.Batch.setColor(1f, 1f, 1f, 1.0f);
 
-        sprite.draw(Main.Batch);
+        Main.Batch.draw(
+                currentFrame,
+                x,
+                y,
+                width2,
+                height2,
+                width,
+                height,
+                1f,
+                1f,
+                rotation
+        );
     }
     public float render(int x,int y,int width,int height,float rotation,float speed,float StateTime) {
         StateTime += TimeGlobal*abs(speed);
@@ -78,14 +85,20 @@ public class Animator implements Cloneable{
         else{
             currentFrame = animationInvert.getKeyFrame(StateTime, true);
         }
-        Sprite sprite = new Sprite(currentFrame);
-        sprite.setPosition((float)x, (float) y);
-        //sprite.setOrigin(width2,height2);
-        sprite.setRotation(rotation);
-        sprite.setSize(width,height);
-        sprite.setColor(1,1,1,0.5f);
+        Main.Batch.setColor(1f, 1f, 1f, 0.5f);
 
-        sprite.draw(Main.Batch);
+        Main.Batch.draw(
+                currentFrame,
+                x,
+                y,
+                0,
+                0,
+                width,
+                height,
+                1f,
+                1f,
+                rotation
+        );
         return StateTime;
     }
 

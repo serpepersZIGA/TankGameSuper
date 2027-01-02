@@ -1,7 +1,9 @@
 package com.mygdx.game.Weather;
 
+import Data.DataImage;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.mygdx.game.method.rand;
 
 import java.util.ArrayList;
@@ -22,6 +24,7 @@ public class Rain {
     public static int WidthRand = (int) (Gdx.graphics.getWidth()+Gdx.graphics.getWidth()*0.3f),
     LeftSpawnRain = (int) (Gdx.graphics.getWidth()*0.3f)
             ,HeightSpawnRain = (int) (Gdx.graphics.getHeight()+25f);
+    public static Sprite Image = DataImage.getSprite("Buffer");
 
     public Rain(){
         x = rand.rand(Gdx.graphics.getWidth());
@@ -43,6 +46,6 @@ public class Rain {
         }
     }
     public void update(){
-        transorm_img((int) x, (int) y,width,height,25,TextureAtl.createSprite("Buffer"));
+        transorm_img((int) x, (int) y,width,height,25,Image);
     }
 }
